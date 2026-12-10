@@ -1,0 +1,227 @@
+---
+import '../styles/global.css';
+import { SITE_CONFIG } from '../data/site';
+import { buildWhatsAppUrl } from '../utils/whatsapp';
+import WhatsAppIcon from '../components/WhatsAppIcon.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  ogImage?: string;
+  slugEmpreendimento?: string;
+  nomeEmpreendimento?: string;
+}
+
+const {
+  title,
+  description = SITE_CONFIG.descricaoPadrao,
+  ogImage = '/brand/favicon.png',
+  slugEmpreendimento = 'geral',
+  nomeEmpreendimento,
+} = Astro.props;
+
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site).toString();
+const waHeaderUrl = buildWhatsAppUrl({
+  empreendimento: nomeEmpreendimento,
+  slug: slugEmpreendimento,
+  origem: 'header',
+});
+const waFloatUrl = buildWhatsAppUrl({
+  empreendimento: nomeEmpreendimento,
+  slug: slugEmpreendimento,
+  origem: 'flutuante',
+});
+const waFooterUrl = buildWhatsAppUrl({
+  empreendimento: nomeEmpreendimento,
+  slug: slugEmpreendimento,
+  origem: 'rodape',
+});
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/png" href="/brand/favicon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(ogImage, Astro.site).toString()} />
+    <meta property="og:locale" content="pt_BR" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    {
+      SITE_CONFIG.ga4MeasurementId && (
+        <>
+          <script
+            async
+            src={`https://www.googletagmanager.com/gtag/js?id=${SITE_CONFIG.ga4MeasurementId}`}
+          />
+          <script
+            is:inline
+            define:vars={{ gaId: SITE_CONFIG.ga4MeasurementId }}
+          >
+            window.dataLayer = window.dataLayer || [];
+            function gtag() {
+              dataLayer.push(arguments);
+            }
+            gtag('js', new Date());
+            gtag('config', gaId);
+          </script>
+        </>
+      )
+    }
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="/" class="brand-link" aria-label="Quero Morar - Página inicial">
+          <img
+            src="/brand/logo-horizontal-escuro.png"
+            alt="Quero Morar — Análise de empreendimentos no DF"
+            width="210"
+            height="36"
+          />
+        </a>
+
+        <nav class="nav-links" aria-label="Navegação principal">
+          <a href="/#empreendimentos">Empreendimentos</a>
+          <a href="/#como-analisamos">Como analisamos</a>
+          <a href="/#simulacao">Simular compra</a>
+          <a href={SITE_CONFIG.youtubeCanalUrl} target="_blank" rel="noopener noreferrer">
+            YouTube @queromorar
+          </a>
+        </nav>
+
+        <a
+          href={waHeaderUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-primary btn-sm"
+          data-track="whatsapp"
+          data-empreendimento={slugEmpreendimento}
+          data-origem="header"
+        >
+          <WhatsAppIcon size={16} />
+          <span>Falar com Anderson</span>
+        </a>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <img
+              src="/brand/logo-horizontal-slogan-escuro.png"
+              alt="Quero Morar — Análise de empreendimentos no DF"
+              width="240"
+              height="48"
+              style="margin-bottom: 14px;"
+            />
+            <p style="margin: 0 0 10px; max-width: 38ch;">
+              Análises completas e transparentes de lançamentos e imóveis no Distrito Federal para você comprar com planejamento.
+            </p>
+            <p style="margin: 0; color: var(--qm-linhas); font-weight: 600;">
+              {SITE_CONFIG.corretor.nome} · {SITE_CONFIG.corretor.creci}
+            </p>
+            <p style="margin: 4px 0 0;">Direção e Edição: {SITE_CONFIG.corretor.direcaoEdicao}</p>
+          </div>
+
+          <div>
+            <h3 style="margin: 0 0 12px; color: var(--qm-linhas); font-size: 0.95rem;">
+              Empreendimentos
+            </h3>
+            <ul style="list-style: none; padding: 0; margin: 0; display: grid; gap: 8px;">
+              <li>
+                <a href="/empreendimentos/nexus-urban-residence">Nexus Urban Residence (Taguatinga Sul)</a>
+              </li>
+              <li>
+                <a href="/empreendimentos/residencial-esplendore">Residencial Esplendore (Taguatinga Norte)</a>
+              </li>
+              <li>
+                <a href="/#simulacao">Simular financiamento</a>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 style="margin: 0 0 12px; color: var(--qm-linhas); font-size: 0.95rem;">
+              Atendimento Direto
+            </h3>
+            <ul style="list-style: none; padding: 0; margin: 0; display: grid; gap: 8px;">
+              <li>
+                <a
+                  href={waFooterUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-track="whatsapp"
+                  data-empreendimento={slugEmpreendimento}
+                  data-origem="rodape"
+                >
+                  WhatsApp: {SITE_CONFIG.whatsappFormatado}
+                </a>
+              </li>
+              <li>
+                <a href={`mailto:${SITE_CONFIG.emailContato}`}>{SITE_CONFIG.emailContato}</a>
+              </li>
+              <li>
+                <a href={SITE_CONFIG.youtubeCanalUrl} target="_blank" rel="noopener noreferrer">
+                  Canal YouTube @queromorar
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-legal">
+          <p style="margin: 0;">{SITE_CONFIG.avisoLegal}</p>
+        </div>
+      </div>
+    </footer>
+
+    <a
+      href={waFloatUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="wa-float"
+      aria-label="Falar com Anderson Andrade no WhatsApp"
+      data-track="whatsapp"
+      data-empreendimento={slugEmpreendimento}
+      data-origem="flutuante"
+    >
+      <WhatsAppIcon size={20} />
+      <span>{nomeEmpreendimento ? `WhatsApp · ${nomeEmpreendimento.split(' ')[0]}` : 'WhatsApp (61) 99411-7465'}</span>
+    </a>
+
+    <script is:inline>
+      document.addEventListener('click', (event) => {
+        const target = event.target.closest('[data-track="whatsapp"]');
+        if (!target) return;
+        const empreendimento = target.getAttribute('data-empreendimento') || 'geral';
+        const origem = target.getAttribute('data-origem') || 'link';
+        if (typeof window.gtag === 'function') {
+          window.gtag('event', 'whatsapp_click', {
+            empreendimento,
+            origem,
+          });
+        }
+      });
+    </script>
+  </body>
+</html>

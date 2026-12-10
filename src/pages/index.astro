@@ -1,0 +1,369 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EmpreendimentoCard from '../components/EmpreendimentoCard.astro';
+import WhatsAppIcon from '../components/WhatsAppIcon.astro';
+import { EMPREENDIMENTOS } from '../data/empreendimentos';
+import { SITE_CONFIG } from '../data/site';
+import { buildWhatsAppUrl } from '../utils/whatsapp';
+
+const waHeroUrl = buildWhatsAppUrl({
+  slug: 'home',
+  origem: 'hero',
+});
+---
+
+<BaseLayout title="Quero Morar — Análise de Empreendimentos Imobiliários no DF">
+  <section class="hero-home">
+    <div class="container hero-grid">
+      <div>
+        <span class="badge badge-green">Distrito Federal · Análise Independente</span>
+        <h1 class="hero-title">
+          Escolha seu apartamento no DF com <span style="color: var(--qm-verde);">análise sincera</span>, sem maquiagem.
+        </h1>
+        <p class="hero-lead">
+          Em cada episódio do <strong>Quero Morar</strong>, mostramos o que o book não destaca: ficha técnica real,
+          distância do comércio e do metrô, pontos positivos, pontos de atenção e condições reais de financiamento.
+        </p>
+
+        <div class="hero-actions">
+          <a
+            href={waHeroUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-primary"
+            data-track="whatsapp"
+            data-empreendimento="home"
+            data-origem="hero"
+          >
+            <WhatsAppIcon size={18} />
+            <span>Simular com Anderson Andrade</span>
+          </a>
+          <a href="#empreendimentos" class="btn btn-outline">
+            Ver empreendimentos analisados
+          </a>
+        </div>
+
+        <div class="hero-trust">
+          <span><strong>{SITE_CONFIG.corretor.nome}</strong> · {SITE_CONFIG.corretor.creci}</span>
+          <span>Direção e Edição: {SITE_CONFIG.corretor.direcaoEdicao}</span>
+          <span>WhatsApp {SITE_CONFIG.whatsappFormatado}</span>
+        </div>
+      </div>
+
+      <aside class="hero-profile-card">
+        <div class="profile-top">
+          <img
+            src="/brand/anderson-perfil.jpg"
+            alt="Anderson Andrade — Apresentador do Quero Morar e Corretor de Imóveis"
+            width="84"
+            height="84"
+          />
+          <div>
+            <p class="profile-name">{SITE_CONFIG.corretor.nome}</p>
+            <p class="profile-role">{SITE_CONFIG.corretor.profissao}</p>
+            <span class="badge badge-light" style="margin-top: 6px;">{SITE_CONFIG.corretor.creci}</span>
+          </div>
+        </div>
+
+        <ul class="profile-points">
+          <li>Análise imparcial: prós e pontos de atenção de cada projeto</li>
+          <li>Simulação de financiamento Caixa, MCMV Faixa 4 e fluxo de obra</li>
+          <li>Atendimento direto pelo WhatsApp sem intermediários</li>
+        </ul>
+
+        <a
+          href={SITE_CONFIG.youtubeCanalUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-outline btn-sm"
+          style="width: 100%;"
+        >
+          Assistir episódios no YouTube (@queromorar)
+        </a>
+      </aside>
+    </div>
+  </section>
+
+  <section id="empreendimentos" class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="badge badge-green">Catálogo de Análises</span>
+        <h2>Empreendimentos analisados no DF</h2>
+        <p>
+          Clique em um empreendimento para ver a ficha técnica completa, plantas, pontos positivos, pontos de atenção e simular sua compra.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        {EMPREENDIMENTOS.map((item) => <EmpreendimentoCard item={item} />)}
+      </div>
+    </div>
+  </section>
+
+  <section id="como-analisamos" class="section section-light">
+    <div class="container">
+      <div class="section-header">
+        <span class="badge badge-green" style="color: #0b6e35; border-color: rgba(11, 110, 53, 0.35);">
+          Metodologia Quero Morar
+        </span>
+        <h2>O que avaliamos antes de você fechar negócio</h2>
+        <p>
+          Não fazemos propaganda cega de lançamento. Nosso objetivo é ajudar você a descobrir se o imóvel faz sentido para o seu bolso e para a sua rotina.
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card-light">
+          <h3 style="margin-top: 0; font-size: 1.15rem;">1. Localização e rotina real</h3>
+          <p style="margin-bottom: 0; color: #365058; font-size: 0.94rem;">
+            Verificamos o entorno imediato de verdade: se há padaria e supermercado por perto, distância a pé até o metrô, pontos de ônibus e acessos viários.
+          </p>
+        </div>
+
+        <div class="card-light">
+          <h3 style="margin-top: 0; font-size: 1.15rem;">2. Planta, acabamento e entrega</h3>
+          <p style="margin-bottom: 0; color: #365058; font-size: 0.94rem;">
+            Comparamos metragem útil, orientação solar, lazer entregue, acabamentos (porcelanato, granito, preparo de ar) e estágio real da obra.
+          </p>
+        </div>
+
+        <div class="card-light">
+          <h3 style="margin-top: 0; font-size: 1.15rem;">3. Planejamento financeiro</h3>
+          <p style="margin-bottom: 0; color: #365058; font-size: 0.94rem;">
+            Explicamos sinal, mensais na obra, saldo no habite-se, avaliação bancária e enquadramento em programas como MCMV Faixa 4 e Cheque Morar Bem.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="simulacao" class="section section-dark-alt">
+    <div class="container sim-grid">
+      <div>
+        <span class="badge badge-green">Atendimento Personalizado</span>
+        <h2 style="font-size: clamp(1.6rem, 3vw, 2.2rem); margin: 12px 0;">
+          Quer saber qual empreendimento cabe no seu orçamento?
+        </h2>
+        <p style="color: var(--qm-texto-suave); margin-bottom: 18px;">
+          Preencha os dados ao lado para abrir uma conversa direta no WhatsApp do Anderson Andrade já com o seu perfil pré-preenchido.
+        </p>
+        <ul style="padding-left: 18px; color: var(--qm-texto-suave); display: grid; gap: 8px; font-size: 0.94rem;">
+          <li>Receba tabela atualizada e disponibilidade real de unidades</li>
+          <li>Tire dúvidas sobre entrada, FGTS e aprovação de crédito</li>
+          <li>Agende visita presencial ou ao apartamento decorado</li>
+        </ul>
+      </div>
+
+      <form class="sim-form" id="form-simulacao-home">
+        <div class="field">
+          <label for="sim-nome">Seu nome</label>
+          <input id="sim-nome" name="nome" type="text" placeholder="Ex.: Mariana Silva" required />
+        </div>
+
+        <div class="field">
+          <label for="sim-empreendimento">Empreendimento de interesse</label>
+          <select id="sim-empreendimento" name="empreendimento">
+            <option value="Nexus Urban Residence (Taguatinga Sul)">Nexus Urban Residence (Taguatinga Sul)</option>
+            <option value="Residencial Esplendore (Taguatinga Norte)">Residencial Esplendore (Taguatinga Norte)</option>
+            <option value="Ainda estou comparando opções no DF">Ainda estou comparando opções no DF</option>
+          </select>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="sim-renda">Renda familiar aproximada</label>
+            <select id="sim-renda" name="renda">
+              <option value="Até R$ 8 mil">Até R$ 8 mil</option>
+              <option value="De R$ 8 mil a R$ 13 mil" selected>De R$ 8 mil a R$ 13 mil</option>
+              <option value="Acima de R$ 13 mil">Acima de R$ 13 mil</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="sim-objetivo">Objetivo</label>
+            <select id="sim-objetivo" name="objetivo">
+              <option value="Primeiro imóvel / moradia">Primeiro imóvel / moradia</option>
+              <option value="Trocar de imóvel (mais espaço)">Trocar de imóvel (mais espaço)</option>
+              <option value="Investimento">Investimento</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%;">
+          <WhatsAppIcon size={18} />
+          <span>Enviar simulação no WhatsApp</span>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <script is:inline define:vars={{ waNumber: SITE_CONFIG.whatsappE164 }}>
+    const form = document.getElementById('form-simulacao-home');
+    if (form) {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const data = new FormData(form);
+        const nome = String(data.get('nome') || '').trim();
+        const emp = String(data.get('empreendimento') || '');
+        const renda = String(data.get('renda') || '');
+        const objetivo = String(data.get('objetivo') || '');
+
+        const msg = `Olá Anderson! Meu nome é ${nome}. Vim pelo site Quero Morar e quero simular: ${emp}. Objetivo: ${objetivo}. Renda familiar aproximada: ${renda}. [ref:home:simulacao]`;
+        const url = `https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`;
+
+        if (typeof window.gtag === 'function') {
+          window.gtag('event', 'whatsapp_click', {
+            empreendimento: emp,
+            origem: 'simulacao_home',
+          });
+        }
+        window.open(url, '_blank', 'noopener,noreferrer');
+      });
+    }
+  </script>
+</BaseLayout>
+
+<style>
+  .hero-home {
+    padding: 64px 0 56px;
+    background: radial-gradient(circle at 80% 10%, rgba(37, 211, 102, 0.14), transparent 45%),
+      linear-gradient(180deg, var(--qm-petroleo-escuro) 0%, var(--qm-petroleo) 100%);
+    border-bottom: 1px solid var(--qm-borda);
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 0.95fr;
+    gap: 36px;
+    align-items: center;
+  }
+
+  .hero-title {
+    font-size: clamp(2rem, 4vw, 3.05rem);
+    line-height: 1.13;
+    font-weight: 800;
+    margin: 14px 0 18px;
+  }
+
+  .hero-lead {
+    font-size: 1.05rem;
+    color: var(--qm-texto-suave);
+    max-width: 58ch;
+    margin: 0 0 26px;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .hero-trust {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    font-size: 0.85rem;
+    color: var(--qm-texto-suave);
+    border-top: 1px solid var(--qm-borda);
+    padding-top: 16px;
+  }
+
+  .hero-profile-card {
+    background: var(--qm-petroleo-card);
+    border: 1px solid var(--qm-borda);
+    border-radius: var(--qm-radius);
+    padding: 26px;
+    box-shadow: var(--qm-shadow);
+    display: grid;
+    gap: 18px;
+  }
+
+  .profile-top {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .profile-top img {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--qm-verde);
+  }
+
+  .profile-name {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 800;
+  }
+
+  .profile-role {
+    margin: 2px 0 0;
+    font-size: 0.86rem;
+    color: var(--qm-texto-suave);
+  }
+
+  .profile-points {
+    margin: 0;
+    padding-left: 18px;
+    display: grid;
+    gap: 10px;
+    font-size: 0.92rem;
+    color: var(--qm-linhas);
+  }
+
+  .sim-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.05fr;
+    gap: 36px;
+    align-items: center;
+  }
+
+  .sim-form {
+    background: var(--qm-petroleo-card);
+    border: 1px solid var(--qm-borda);
+    border-radius: var(--qm-radius);
+    padding: 28px;
+    display: grid;
+    gap: 16px;
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .field {
+    display: grid;
+    gap: 6px;
+  }
+
+  .field label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--qm-linhas);
+  }
+
+  .field input,
+  .field select {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: var(--qm-radius-sm);
+    border: 1px solid var(--qm-borda);
+    background: var(--qm-petroleo-escuro);
+    color: var(--qm-linhas);
+    font-family: inherit;
+    font-size: 0.92rem;
+  }
+
+  @media (max-width: 900px) {
+    .hero-grid,
+    .sim-grid,
+    .field-row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

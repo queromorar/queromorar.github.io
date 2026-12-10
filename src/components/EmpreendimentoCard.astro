@@ -1,0 +1,81 @@
+---
+import type { Empreendimento } from '../data/types';
+import { buildWhatsAppUrl } from '../utils/whatsapp';
+import WhatsAppIcon from './WhatsAppIcon.astro';
+
+interface Props {
+  item: Empreendimento;
+}
+
+const { item } = Astro.props;
+const waUrl = buildWhatsAppUrl({
+  empreendimento: item.nome,
+  slug: item.slug,
+  origem: 'card',
+});
+---
+
+<article class="card-dark" style="display: flex; flex-direction: column;">
+  <a href={`/empreendimentos/${item.slug}`} style="position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden;">
+    <img
+      src={item.imagemCapa}
+      alt={`${item.nome} — ${item.regiao}`}
+      loading="lazy"
+      style="width: 100%; height: 100%; object-fit: cover;"
+    />
+    <span
+      class="badge badge-green"
+      style="position: absolute; top: 14px; left: 14px; background: rgba(8, 28, 34, 0.88); backdrop-filter: blur(6px);"
+    >
+      {item.episodio} · {item.regiao}
+    </span>
+  </a>
+
+  <div style="padding: 24px; display: flex; flex-direction: column; flex: 1; gap: 14px;">
+    <div>
+      <p style="margin: 0 0 6px; font-size: 0.78rem; font-weight: 700; color: var(--qm-verde); text-transform: uppercase; letter-spacing: 0.04em;">
+        Entrega prevista: {item.previsaoEntrega} · {item.statusObra}
+      </p>
+      <h3 style="margin: 0; font-size: 1.35rem; font-weight: 800; line-height: 1.25;">
+        <a href={`/empreendimentos/${item.slug}`}>{item.nome}</a>
+      </h3>
+    </div>
+
+    <p style="margin: 0; color: var(--qm-texto-suave); font-size: 0.94rem;">
+      {item.resumoCurto}
+    </p>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px; border-radius: 10px; background: rgba(8, 28, 34, 0.55); border: 1px solid var(--qm-borda); font-size: 0.82rem;">
+      <div>
+        <span style="display: block; color: var(--qm-texto-suave);">Metragens</span>
+        <strong>{item.metragens}</strong>
+      </div>
+      <div>
+        <span style="display: block; color: var(--qm-texto-suave);">Tipologias</span>
+        <strong>{item.tipologias}</strong>
+      </div>
+    </div>
+
+    <p style="margin: 0; font-size: 0.86rem; font-weight: 700; color: var(--qm-linhas);">
+      {item.destaquePreco}
+    </p>
+
+    <div style="margin-top: auto; display: flex; flex-wrap: wrap; gap: 10px; padding-top: 6px;">
+      <a href={`/empreendimentos/${item.slug}`} class="btn btn-outline btn-sm" style="flex: 1;">
+        Ver análise completa
+      </a>
+      <a
+        href={waUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-primary btn-sm"
+        data-track="whatsapp"
+        data-empreendimento={item.slug}
+        data-origem="card"
+      >
+        <WhatsAppIcon size={16} />
+        <span>WhatsApp</span>
+      </a>
+    </div>
+  </div>
+</article>

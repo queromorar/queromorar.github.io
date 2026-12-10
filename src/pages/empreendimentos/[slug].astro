@@ -1,0 +1,593 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import WhatsAppIcon from '../../components/WhatsAppIcon.astro';
+import { EMPREENDIMENTOS } from '../../data/empreendimentos';
+import { SITE_CONFIG } from '../../data/site';
+import { buildWhatsAppUrl } from '../../utils/whatsapp';
+import type { Empreendimento } from '../../data/types';
+
+export function getStaticPaths() {
+  return EMPREENDIMENTOS.map((item) => ({
+    params: { slug: item.slug },
+    props: { item },
+  }));
+}
+
+interface Props {
+  item: Empreendimento;
+}
+
+const { item } = Astro.props;
+
+const waHeroUrl = buildWhatsAppUrl({
+  empreendimento: item.nome,
+  slug: item.slug,
+  origem: 'hero',
+});
+const waFichaUrl = buildWhatsAppUrl({
+  empreendimento: item.nome,
+  slug: item.slug,
+  origem: 'ficha',
+  mensagemExtra: 'Gostaria da tabela atualizada e plantas.',
+});
+const waBalancoUrl = buildWhatsAppUrl({
+  empreendimento: item.nome,
+  slug: item.slug,
+  origem: 'balanco',
+  mensagemExtra: 'Quero tirar dúvidas sobre os pontos de atenção e financiamento.',
+});
+
+const perspectivas = item.galeria.filter((g) => g.categoria === 'perspectiva');
+const plantas = item.galeria.filter((g) => g.categoria === 'planta');
+---
+
+<BaseLayout
+  title={`${item.nome} (${item.regiao}) — Análise Completa | Quero Morar`}
+  description={item.resumoCurto}
+  ogImage={item.imagemCapa}
+  slugEmpreendimento={item.slug}
+  nomeEmpreendimento={item.nome}
+>
+  <section class="emp-hero">
+    <div class="container emp-hero-grid">
+      <div>
+        <nav class="breadcrumb" aria-label="Caminho">
+          <a href="/">Início</a>
+          <span>/</span>
+          <a href="/#empreendimentos">Empreendimentos</a>
+          <span>/</span>
+          <span>{item.nome}</span>
+        </nav>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;">
+          <span class="badge badge-green">{item.episodio}</span>
+          <span class="badge badge-light">{item.regiao}</span>
+          <span class="badge badge-light">Entrega: {item.previsaoEntrega}</span>
+        </div>
+
+        <h1 class="emp-title">{item.nome}</h1>
+        <p style="margin: 0 0 12px; font-weight: 600; color: var(--qm-verde); font-size: 1rem;">
+          {item.destaquePreco}
+        </p>
+        <p style="margin: 0 0 24px; color: var(--qm-texto-suave); font-size: 1rem;">
+          {item.resumoAnalise}
+        </p>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+          <a
+            href={waHeroUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-primary"
+            data-track="whatsapp"
+            data-empreendimento={item.slug}
+            data-origem="hero"
+          >
+            <WhatsAppIcon size={18} />
+            <span>{item.ctaTexto}</span>
+          </a>
+          <a href="#video-analise" class="btn btn-outline">
+            Ver vídeo e capítulos
+          </a>
+        </div>
+      </div>
+
+      <div class="emp-hero-media">
+        <img src={item.imagemCapa} alt={`Fachada — ${item.nome}`} />
+        <p class="media-caption">{item.endereco}</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="video-analise" class="section section-dark-alt">
+    <div class="container video-grid">
+      <div>
+        <span class="badge badge-green">Análise em Vídeo</span>
+        <h2 style="margin: 10px 0 16px; font-size: clamp(1.45rem, 2.5vw, 2rem);">
+          Episódio completo no YouTube
+        </h2>
+
+        {
+          item.youtubeVideoId ? (
+            <div class="video-frame">
+              <iframe
+                src={`https://www.youtube-nocookie.com/embed/${item.youtubeVideoId}`}
+                title={`Análise ${item.nome} — Quero Morar`}
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen
+              />
+            </div>
+          ) : (
+            <div class="video-placeholder">
+              <img
+                src={item.thumbYoutube}
+                alt={`Miniatura do episódio ${item.nome}`}
+                loading="lazy"
+              />
+              <div class="video-placeholder-overlay">
+                <span class="badge badge-green">Estreia no canal @queromorar</span>
+                <p style="margin: 10px 0 14px; font-weight: 700; font-size: 1.05rem;">
+                  O vídeo completo deste episódio está em fase final de publicação no YouTube.
+                </p>
+                <a
+                  href={SITE_CONFIG.youtubeCanalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-primary btn-sm"
+                >
+                  Inscrever-se em @queromorar
+                </a>
+              </div>
+            </div>
+          )
+        }
+      </div>
+
+      <div class="card-dark" style="padding: 24px;">
+        <h3 style="margin: 0 0 14px; font-size: 1.1rem; color: var(--qm-verde);">
+          Capítulos da Análise
+        </h3>
+        <ol class="chapter-list">
+          {
+            item.capitulos.map((cap) => (
+              <li>
+                <span class="chapter-time">{cap.tempo}</span>
+                <span>{cap.titulo}</span>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-light">
+    <div class="container">
+      <div class="section-header">
+        <span class="badge badge-green" style="color: #0b6e35; border-color: rgba(11, 110, 53, 0.35);">
+          Ficha Técnica & Estrutura
+        </span>
+        <h2>Dados objetivos do {item.nome}</h2>
+        <p>{item.construtoraIncorporadora}</p>
+      </div>
+
+      <div class="ficha-layout">
+        <div class="card-light">
+          <h3 style="margin-top: 0;">Especificações do Projeto</h3>
+          <dl class="ficha-dl">
+            {
+              item.fichaTecnica.map((row) => (
+                <div class="ficha-row">
+                  <dt>{row.label}</dt>
+                  <dd>{row.valor}</dd>
+                </div>
+              ))
+            }
+          </dl>
+          <div style="margin-top: 20px;">
+            <a
+              href={waFichaUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-primary btn-sm"
+              data-track="whatsapp"
+              data-empreendimento={item.slug}
+              data-origem="ficha"
+            >
+              <WhatsAppIcon size={16} />
+              <span>Solicitar tabela e memorial descritivo</span>
+            </a>
+          </div>
+        </div>
+
+        <div style="display: grid; gap: 22px;">
+          <div class="card-light">
+            <h3 style="margin-top: 0;">Lazer e Áreas Comuns</h3>
+            <ul class="check-list">
+              {item.lazer.map((l) => <li>{l}</li>)}
+            </ul>
+          </div>
+
+          <div class="card-light">
+            <h3 style="margin-top: 0;">Acabamentos e Diferenciais</h3>
+            <ul class="check-list">
+              {item.acabamentos.map((a) => <li>{a}</li>)}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="badge badge-green">Balanço Sincero</span>
+        <h2>Vale a pena? Pontos positivos e pontos de atenção</h2>
+        <p>
+          Não existe imóvel perfeito para todo mundo. Avalie os prós e os pontos que exigem atenção na sua rotina.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card-dark" style="padding: 28px; border-color: rgba(37, 211, 102, 0.4);">
+          <h3 style="margin-top: 0; color: var(--qm-verde);">Pontos Positivos</h3>
+          <ul class="pros-list">
+            {item.pontosPositivos.map((p) => <li>{p}</li>)}
+          </ul>
+        </div>
+
+        <div class="card-dark" style="padding: 28px; border-color: rgba(245, 158, 11, 0.45);">
+          <h3 style="margin-top: 0; color: var(--qm-alerta);">Pontos de Atenção</h3>
+          <ul class="cons-list">
+            {item.pontosAtencao.map((p) => <li>{p}</li>)}
+          </ul>
+        </div>
+      </div>
+
+      <div style="margin-top: 28px; text-align: center;">
+        <a
+          href={waBalancoUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-primary"
+          data-track="whatsapp"
+          data-empreendimento={item.slug}
+          data-origem="balanco"
+        >
+          <WhatsAppIcon size={18} />
+          <span>Conversar com Anderson sobre este empreendimento</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-light">
+    <div class="container">
+      <div class="section-header">
+        <span class="badge badge-green" style="color: #0b6e35; border-color: rgba(11, 110, 53, 0.35);">
+          Plantas & Perspectivas
+        </span>
+        <h2>Galeria ilustrativa do {item.nome}</h2>
+        <p>
+          Imagens e plantas humanizadas conforme book do empreendimento (caráter ilustrativo; prevalece o memorial descritivo).
+        </p>
+      </div>
+
+      <h3 style="margin: 0 0 16px;">Plantas dos Apartamentos</h3>
+      <div class="grid-2" style="margin-bottom: 36px;">
+        {
+          plantas.map((img) => (
+            <figure class="gallery-figure">
+              <img src={img.src} alt={img.alt} loading="lazy" />
+              <figcaption>{img.legenda}</figcaption>
+            </figure>
+          ))
+        }
+      </div>
+
+      <h3 style="margin: 0 0 16px;">Perspectivas do Empreendimento</h3>
+      <div class="grid-3">
+        {
+          perspectivas.map((img) => (
+            <figure class="gallery-figure">
+              <img src={img.src} alt={img.alt} loading="lazy" />
+              <figcaption>{img.legenda}</figcaption>
+            </figure>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-dark-alt">
+    <div class="container grid-2" style="align-items: start;">
+      <div class="card-dark" style="padding: 28px;">
+        <span class="badge badge-green">Compra & Financiamento</span>
+        <h2 style="margin: 12px 0 16px; font-size: 1.55rem;">Condições comerciais</h2>
+        <ul style="padding-left: 18px; display: grid; gap: 12px; color: var(--qm-linhas);">
+          {item.condicoesCompra.map((c) => <li>{c}</li>)}
+        </ul>
+        {
+          item.avisoCondicoes && (
+            <p style="margin: 18px 0 0; font-size: 0.8rem; color: var(--qm-texto-suave);">
+              {item.avisoCondicoes}
+            </p>
+          )
+        }
+      </div>
+
+      <form class="card-dark" style="padding: 28px; display: grid; gap: 14px;" id="form-simulacao-emp">
+        <h3 style="margin: 0; font-size: 1.3rem;">Simular {item.nome} no WhatsApp</h3>
+        <p style="margin: 0; font-size: 0.9rem; color: var(--qm-texto-suave);">
+          Envie seus dados básicos para receber as unidades disponíveis e simulação personalizada.
+        </p>
+
+        <div class="emp-field">
+          <label for="emp-nome">Seu nome</label>
+          <input id="emp-nome" name="nome" type="text" placeholder="Seu nome" required />
+        </div>
+
+        <div class="emp-field">
+          <label for="emp-perfil">Como pretende comprar?</label>
+          <select id="emp-perfil" name="perfil">
+            <option value="Financiamento bancário (Caixa / outros bancos)">Financiamento bancário (Caixa / outros bancos)</option>
+            <option value="Quero verificar Minha Casa Minha Vida / Cheque Morar Bem">Quero verificar MCMV / Cheque Morar Bem</option>
+            <option value="Recurso próprio / entrada maior">Recurso próprio / entrada maior</option>
+          </select>
+        </div>
+
+        <div class="emp-field">
+          <label for="emp-duvida">Dúvida principal (opcional)</label>
+          <input id="emp-duvida" name="duvida" type="text" placeholder="Ex.: valor de entrada, andar, visita ao decorado" />
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%;">
+          <WhatsAppIcon size={18} />
+          <span>Enviar para Anderson Andrade</span>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <script is:inline define:vars={{ waNumber: SITE_CONFIG.whatsappE164, empNome: item.nome, empSlug: item.slug }}>
+    const formEmp = document.getElementById('form-simulacao-emp');
+    if (formEmp) {
+      formEmp.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const data = new FormData(formEmp);
+        const nome = String(data.get('nome') || '').trim();
+        const perfil = String(data.get('perfil') || '');
+        const duvida = String(data.get('duvida') || '').trim();
+
+        const extra = duvida ? ` Dúvida: ${duvida}.` : '';
+        const msg = `Olá Anderson! Meu nome é ${nome}. Vi a análise do ${empNome} no site Quero Morar. Forma de compra: ${perfil}.${extra} [ref:${empSlug}:simulacao]`;
+        const url = `https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`;
+
+        if (typeof window.gtag === 'function') {
+          window.gtag('event', 'whatsapp_click', {
+            empreendimento: empSlug,
+            origem: 'simulacao_pagina',
+          });
+        }
+        window.open(url, '_blank', 'noopener,noreferrer');
+      });
+    }
+  </script>
+</BaseLayout>
+
+<style>
+  .emp-hero {
+    padding: 44px 0 56px;
+    background: linear-gradient(180deg, var(--qm-petroleo-escuro) 0%, var(--qm-petroleo) 100%);
+    border-bottom: 1px solid var(--qm-borda);
+  }
+
+  .breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.82rem;
+    color: var(--qm-texto-suave);
+    margin-bottom: 16px;
+  }
+
+  .breadcrumb a:hover {
+    color: var(--qm-verde);
+  }
+
+  .emp-hero-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 32px;
+    align-items: center;
+  }
+
+  .emp-title {
+    margin: 0 0 10px;
+    font-size: clamp(1.9rem, 3.6vw, 2.8rem);
+    line-height: 1.15;
+    font-weight: 800;
+  }
+
+  .emp-hero-media {
+    border-radius: var(--qm-radius);
+    overflow: hidden;
+    border: 1px solid var(--qm-borda);
+    background: var(--qm-petroleo-card);
+    box-shadow: var(--qm-shadow);
+  }
+
+  .emp-hero-media img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+  }
+
+  .media-caption {
+    margin: 0;
+    padding: 12px 16px;
+    font-size: 0.82rem;
+    color: var(--qm-texto-suave);
+  }
+
+  .video-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 0.95fr;
+    gap: 28px;
+    align-items: start;
+  }
+
+  .video-frame,
+  .video-placeholder {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--qm-radius);
+    overflow: hidden;
+    border: 1px solid var(--qm-borda);
+    background: #061419;
+  }
+
+  .video-frame iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .video-placeholder img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.42;
+  }
+
+  .video-placeholder-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    padding: 24px;
+    background: linear-gradient(180deg, rgba(6, 20, 25, 0.15) 0%, rgba(6, 20, 25, 0.9) 100%);
+  }
+
+  .chapter-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+    font-size: 0.88rem;
+  }
+
+  .chapter-list li {
+    display: grid;
+    grid-template-columns: 54px 1fr;
+    gap: 10px;
+    align-items: baseline;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--qm-borda);
+  }
+
+  .chapter-time {
+    font-weight: 700;
+    color: var(--qm-verde);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ficha-layout {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  .ficha-dl {
+    margin: 0;
+    display: grid;
+    gap: 12px;
+  }
+
+  .ficha-row {
+    display: grid;
+    grid-template-columns: 165px 1fr;
+    gap: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--qm-borda-clara);
+    font-size: 0.92rem;
+  }
+
+  .ficha-row dt {
+    font-weight: 700;
+    color: #365058;
+  }
+
+  .ficha-row dd {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .check-list,
+  .pros-list,
+  .cons-list {
+    margin: 0;
+    padding-left: 18px;
+    display: grid;
+    gap: 10px;
+    font-size: 0.94rem;
+  }
+
+  .gallery-figure {
+    margin: 0;
+    background: var(--qm-branco);
+    border: 1px solid var(--qm-borda-clara);
+    border-radius: var(--qm-radius-sm);
+    overflow: hidden;
+  }
+
+  .gallery-figure img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+  }
+
+  .gallery-figure figcaption {
+    padding: 10px 14px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--qm-petroleo);
+  }
+
+  .emp-field {
+    display: grid;
+    gap: 6px;
+  }
+
+  .emp-field label {
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+
+  .emp-field input,
+  .emp-field select {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: var(--qm-radius-sm);
+    border: 1px solid var(--qm-borda);
+    background: var(--qm-petroleo-escuro);
+    color: var(--qm-linhas);
+    font-family: inherit;
+    font-size: 0.92rem;
+  }
+
+  @media (max-width: 900px) {
+    .emp-hero-grid,
+    .video-grid,
+    .ficha-layout,
+    .ficha-row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
