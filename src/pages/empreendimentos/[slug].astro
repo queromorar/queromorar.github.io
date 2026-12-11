@@ -39,6 +39,13 @@ const waBalancoUrl = buildWhatsAppUrl({
 
 const perspectivas = item.galeria.filter((g) => g.categoria === 'perspectiva');
 const plantas = item.galeria.filter((g) => g.categoria === 'planta');
+
+function timecodeToSeconds(tempo: string): number {
+  const parts = tempo.split(':').map((p) => Number(p) || 0);
+  if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+  if (parts.length === 2) return parts[0] * 60 + parts[1];
+  return parts[0] || 0;
+}
 ---
 
 <BaseLayout
@@ -111,9 +118,9 @@ const plantas = item.galeria.filter((g) => g.categoria === 'planta');
           item.youtubeVideoId ? (
             <div class="video-frame">
               <iframe
-                src={`https://www.youtube-nocookie.com/embed/${item.youtubeVideoId}`}
+                id="yt-player-iframe"
+                src={`https://www.youtube-nocookie.com/embed/${item.youtubeVideoId}?enablejsapi=1&rel=0`}
                 title={`Análise ${item.nome} — Quero Morar`}
-                loading="lazy"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowfullscreen
               />
@@ -145,15 +152,36 @@ const plantas = item.galeria.filter((g) => g.categoria === 'planta');
       </div>
 
       <div class="card-dark" style="padding: 24px;">
-        <h3 style="margin: 0 0 14px; font-size: 1.1rem; color: var(--qm-verde);">
+        <h3 style="margin: 0 0 6px; font-size: 1.1rem; color: var(--qm-verde);">
           Capítulos da Análise
         </h3>
+        {
+          item.youtubeVideoId && (
+            <p style="margin: 0 0 14px; font-size: 0.78rem; color: var(--qm-texto-suave);">
+              Clique em qualquer capítulo para pular direto para esse trecho no vídeo.
+            </p>
+          )
+        }
         <ol class="chapter-list">
           {
             item.capitulos.map((cap) => (
               <li>
-                <span class="chapter-time">{cap.tempo}</span>
-                <span>{cap.titulo}</span>
+                {item.youtubeVideoId ? (
+                  <button
+                    type="button"
+                    class="chapter-btn"
+                    data-chapter-seconds={timecodeToSeconds(cap.tempo)}
+                    aria-label={`Ir para ${cap.tempo} - ${cap.titulo}`}
+                  >
+                    <span class="chapter-time">{cap.tempo}</span>
+                    <span class="chapter-title-text">{cap.titulo}</span>
+                  </button>
+                ) : (
+                  <div class="chapter-static">
+                    <span class="chapter-time">{cap.tempo}</span>
+                    <span>{cap.titulo}</span>
+                  </div>
+                )}
               </li>
             ))
           }
@@ -316,6 +344,63 @@ const plantas = item.galeria.filter((g) => g.categoria === 'planta');
             </p>
           )
         }
+
+        <div class="alerta-tabela-box" id="alerta-tabela-box">
+          <div class="alerta-tabela-head">
+            <span class="badge badge-green">Termômetro de Lançamento</span>
+            <h4>Alerta de Tabela (Sem atendimento agora)</h4>
+            <p>
+              Não quer conversar no momento? Deixe seu WhatsApp apenas para receber um aviso pontual se a tabela mudar de fase ou abrir novas unidades no <strong>{item.nome}</strong>.
+            </p>
+          </div>
+
+          <button type="button" class="btn btn-outline btn-sm" id="alerta-toggle-btn" style="width: 100%;">
+            🔔 Avise-me se mudar a tabela ou abrir unidade
+          </button>
+
+          <form id="alerta-tabela-form" class="alerta-form" hidden novalidate>
+            <div class="emp-field">
+              <label for="alerta-whatsapp">Seu WhatsApp (com DDD) *</label>
+              <input
+                id="alerta-whatsapp"
+                name="whatsapp"
+                type="tel"
+                inputmode="numeric"
+                placeholder="(61) 99999-9999"
+                maxlength="15"
+                required
+              />
+            </div>
+
+            <div class="emp-field">
+              <label for="alerta-nome">Seu nome (opcional)</label>
+              <input id="alerta-nome" name="nome" type="text" placeholder="Ex.: Mariana Silva" />
+            </div>
+
+            <p class="alerta-error" id="alerta-error" role="alert" hidden></p>
+
+            <button type="submit" class="btn btn-primary btn-sm" id="alerta-submit-btn" style="width: 100%;">
+              Cadastrar para aviso de tabela
+            </button>
+
+            <p class="alerta-micro">
+              Cadastro silencioso · Sem ligações nem mensagens de venda.
+            </p>
+          </form>
+
+          <div id="alerta-success" class="alerta-success" hidden>
+            <p id="alerta-success-msg"></p>
+            <a
+              id="alerta-wa-confirm"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="alerta-discreet-link"
+            >
+              Mudou de ideia e quer tirar uma dúvida agora? Falar com o Anderson →
+            </a>
+          </div>
+        </div>
       </div>
 
       <form class="card-dark" style="padding: 28px; display: grid; gap: 14px;" id="form-simulacao-emp">
@@ -351,7 +436,15 @@ const plantas = item.galeria.filter((g) => g.categoria === 'planta');
     </div>
   </section>
 
-  <script is:inline define:vars={{ waNumber: SITE_CONFIG.whatsappE164, empNome: item.nome, empSlug: item.slug }}>
+  <script
+    is:inline
+    define:vars={{
+      waNumber: SITE_CONFIG.whatsappE164,
+      empNome: item.nome,
+      empSlug: item.slug,
+      alertaWebhookUrl: SITE_CONFIG.alertaTabelaWebhookUrl,
+    }}
+  >
     const formEmp = document.getElementById('form-simulacao-emp');
     if (formEmp) {
       formEmp.addEventListener('submit', (e) => {
@@ -374,6 +467,164 @@ const plantas = item.galeria.filter((g) => g.categoria === 'planta');
         window.open(url, '_blank', 'noopener,noreferrer');
       });
     }
+
+    // Capítulos clicáveis do vídeo (seekTo via YouTube postMessage API)
+    const ytIframe = document.getElementById('yt-player-iframe');
+    const chapterButtons = document.querySelectorAll('[data-chapter-seconds]');
+    if (ytIframe && chapterButtons.length > 0) {
+      chapterButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const seconds = Number(btn.getAttribute('data-chapter-seconds') || 0);
+          chapterButtons.forEach((b) => b.classList.remove('is-active'));
+          btn.classList.add('is-active');
+
+          if (ytIframe.contentWindow) {
+            ytIframe.contentWindow.postMessage(
+              JSON.stringify({ event: 'command', func: 'seekTo', args: [seconds, true] }),
+              '*'
+            );
+            ytIframe.contentWindow.postMessage(
+              JSON.stringify({ event: 'command', func: 'playVideo', args: [] }),
+              '*'
+            );
+          }
+
+          const rect = ytIframe.getBoundingClientRect();
+          if (rect.top < 70 || rect.bottom > window.innerHeight) {
+            ytIframe.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        });
+      });
+    }
+
+    // Termômetro de Lançamento (Alerta de Tabela)
+    const alertaKey = `qm_alerta_tabela_${empSlug}`;
+    const alertaToggleBtn = document.getElementById('alerta-toggle-btn');
+    const alertaForm = document.getElementById('alerta-tabela-form');
+    const alertaWaInput = document.getElementById('alerta-whatsapp');
+    const alertaNomeInput = document.getElementById('alerta-nome');
+    const alertaError = document.getElementById('alerta-error');
+    const alertaSuccess = document.getElementById('alerta-success');
+    const alertaSuccessMsg = document.getElementById('alerta-success-msg');
+    const alertaWaConfirm = document.getElementById('alerta-wa-confirm');
+
+    function formatWaMask(raw) {
+      const d = String(raw || '').replace(/\D/g, '').slice(0, 11);
+      if (d.length === 0) return '';
+      if (d.length <= 2) return `(${d}`;
+      if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+      if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+      return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+    }
+
+    function isValidWa(raw) {
+      const digits = String(raw || '').replace(/\D/g, '');
+      if (digits.length !== 10 && digits.length !== 11) return false;
+      if (/^(\d)\1+$/.test(digits)) return false;
+      const ddd = Number(digits.slice(0, 2));
+      if (ddd < 11 || ddd > 99) return false;
+      if (digits.length === 11 && digits[2] !== '9') return false;
+      if (digits.length === 10 && Number(digits[2]) < 2) return false;
+      return true;
+    }
+
+    function showAlertaSuccess(lead) {
+      if (alertaToggleBtn) alertaToggleBtn.hidden = true;
+      if (alertaForm) alertaForm.hidden = true;
+      if (alertaSuccess) alertaSuccess.hidden = false;
+      if (alertaSuccessMsg) {
+        alertaSuccessMsg.textContent = `Pronto! Seu número (${lead.whatsapp}) foi registrado na lista de avisos do ${empNome}. Você não receberá atendimento agora — apenas um aviso se houver mudança de tabela ou novas unidades.`;
+      }
+      if (alertaWaConfirm) {
+        const nomeTxt = lead.nome ? ` (${lead.nome})` : '';
+        const msg = `Olá Anderson! Cadastrei meu WhatsApp${nomeTxt}: ${lead.whatsapp} no alerta do ${empNome}, mas gostaria de tirar uma dúvida agora. [ref:${empSlug}:alerta_duvida]`;
+        alertaWaConfirm.setAttribute(
+          'href',
+          `https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`
+        );
+      }
+    }
+
+    if (alertaToggleBtn && alertaForm) {
+      alertaToggleBtn.addEventListener('click', () => {
+        const isHidden = alertaForm.hidden;
+        alertaForm.hidden = !isHidden;
+        if (!alertaForm.hidden) {
+          alertaWaInput?.focus();
+        }
+      });
+    }
+
+    if (alertaWaInput) {
+      alertaWaInput.addEventListener('input', () => {
+        alertaWaInput.value = formatWaMask(alertaWaInput.value);
+        if (alertaError) alertaError.hidden = true;
+      });
+    }
+
+    if (alertaForm) {
+      alertaForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const rawWa = alertaWaInput?.value || '';
+        const nome = (alertaNomeInput?.value || '').trim();
+
+        if (!isValidWa(rawWa)) {
+          if (alertaError) {
+            alertaError.textContent = 'Digite um WhatsApp válido com DDD (ex.: (61) 99999-9999).';
+            alertaError.hidden = false;
+          }
+          alertaWaInput?.focus();
+          return;
+        }
+
+        const lead = {
+          dataHora: new Date().toISOString(),
+          whatsapp: formatWaMask(rawWa),
+          nome,
+          empreendimento: empNome,
+          empSlug,
+        };
+
+        const submitBtn = document.getElementById('alerta-submit-btn');
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Salvando...';
+        }
+
+        if (alertaWebhookUrl) {
+          try {
+            await fetch(alertaWebhookUrl, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify(lead),
+            });
+          } catch {}
+        }
+
+        try {
+          localStorage.setItem(alertaKey, JSON.stringify(lead));
+        } catch {}
+
+        if (typeof window.gtag === 'function') {
+          window.gtag('event', 'alerta_tabela_inscrito', {
+            empreendimento: empSlug,
+          });
+        }
+
+        showAlertaSuccess(lead);
+      });
+    }
+
+    try {
+      const savedAlerta = localStorage.getItem(alertaKey);
+      if (savedAlerta) {
+        const parsed = JSON.parse(savedAlerta);
+        if (parsed && isValidWa(parsed.whatsapp)) {
+          showAlertaSuccess(parsed);
+        }
+      }
+    } catch {}
   </script>
 </BaseLayout>
 
@@ -478,23 +729,134 @@ const plantas = item.galeria.filter((g) => g.categoria === 'planta');
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 10px;
+    gap: 6px;
     font-size: 0.88rem;
   }
 
   .chapter-list li {
+    border-bottom: 1px solid var(--qm-borda);
+  }
+
+  .chapter-list li:last-child {
+    border-bottom: none;
+  }
+
+  .chapter-btn,
+  .chapter-static {
+    width: 100%;
     display: grid;
     grid-template-columns: 54px 1fr;
     gap: 10px;
     align-items: baseline;
-    padding-bottom: 8px;
-    border-bottom: 1px solid var(--qm-borda);
+    text-align: left;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.88rem;
+    color: var(--qm-linhas);
+    background: transparent;
+    border: 1px solid transparent;
+  }
+
+  .chapter-btn {
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .chapter-btn:hover {
+    background: rgba(37, 211, 102, 0.1);
+    border-color: rgba(37, 211, 102, 0.3);
+  }
+
+  .chapter-btn.is-active {
+    background: rgba(37, 211, 102, 0.16);
+    border-color: var(--qm-verde);
   }
 
   .chapter-time {
     font-weight: 700;
     color: var(--qm-verde);
     font-variant-numeric: tabular-nums;
+  }
+
+  .alerta-tabela-box {
+    margin-top: 22px;
+    padding: 18px;
+    border-radius: var(--qm-radius-sm);
+    background: rgba(8, 28, 34, 0.72);
+    border: 1px solid rgba(37, 211, 102, 0.35);
+    display: grid;
+    gap: 12px;
+  }
+
+  .alerta-tabela-head h4 {
+    margin: 8px 0 4px;
+    font-size: 1.02rem;
+    font-weight: 800;
+  }
+
+  .alerta-tabela-head p {
+    margin: 0;
+    font-size: 0.84rem;
+    color: var(--qm-texto-suave);
+    line-height: 1.45;
+  }
+
+  .alerta-form[hidden],
+  .alerta-error[hidden],
+  .alerta-success[hidden] {
+    display: none;
+  }
+
+  .alerta-form {
+    display: grid;
+    gap: 10px;
+  }
+
+  .alerta-error {
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    color: #fcd34d;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+
+  .alerta-success {
+    display: grid;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 8px;
+    background: rgba(37, 211, 102, 0.12);
+    border: 1px solid rgba(37, 211, 102, 0.4);
+  }
+
+  .alerta-success p {
+    margin: 0;
+    font-size: 0.84rem;
+    color: var(--qm-linhas);
+    font-weight: 600;
+  }
+
+  .alerta-micro {
+    margin: 0;
+    font-size: 0.75rem;
+    color: var(--qm-texto-suave);
+    text-align: center;
+  }
+
+  .alerta-discreet-link {
+    font-size: 0.8rem;
+    color: var(--qm-verde);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    justify-self: start;
+  }
+
+  .alerta-discreet-link:hover {
+    color: var(--qm-verde-hover);
   }
 
   .ficha-layout {

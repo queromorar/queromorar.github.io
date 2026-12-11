@@ -127,4 +127,18 @@ export const residencialEsplendore: Empreendimento = {
   ctaTexto: 'Agendar visita ao decorado / simular Esplendore',
   avisoCondicoes:
     '*Condições comerciais referentes a dezembro de 2026, sujeitas a alteração pela construtora sem aviso prévio e à análise de crédito bancária.',
+  simulacao: {
+    aceitaMcmvFaixa4: false,
+    aceitaChequeMorarBem: false,
+    percentualFinanciamentoMax: 71,
+    observacaoCurta:
+      'Valor sob consulta · Sinal 7% + 22% na obra (29% total) e até 71% financiados no habite-se (out/2027).',
+  },
+  comparativo: {
+    metragem: '~58 m² (2Q com suíte) · ~65,6 m² (3Q com suíte)',
+    valorM2: 'Sob consulta (tabela da construtora)',
+    distanciaMetro: 'Sem metrô próximo · eixo Hélio Prates / Samdu',
+    prazoEntrega: 'Outubro de 2027 (em construção)',
+    taxaCondominioEstimada: 'A definir na entrega (lazer na cobertura)',
+  },
 };

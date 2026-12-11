@@ -131,4 +131,19 @@ export const nexusUrbanResidence: Empreendimento = {
   ctaTexto: 'Simular financiamento do Nexus no WhatsApp',
   avisoCondicoes:
     '*Possibilidade de até 100% de financiamento sujeita à avaliação da unidade, perfil de renda e aprovação de crédito individual pela Caixa Econômica Federal.',
+  simulacao: {
+    precoAPartir: 420000,
+    aceitaMcmvFaixa4: true,
+    aceitaChequeMorarBem: true,
+    percentualFinanciamentoMax: 100,
+    observacaoCurta:
+      'A partir de ~R$ 420 mil · Aceita MCMV Faixa 4 e Cheque Morar Bem (até 100% financiado em perfis elegíveis).',
+  },
+  comparativo: {
+    metragem: '45,07 m² (2Q) · 45,60 a 135,30 m² (Garden)',
+    valorM2: '~R$ 9.319/m² (base R$ 420 mil / 45,07 m²)',
+    distanciaMetro: '~1 km (~15 min a pé) · ônibus a ~100 m',
+    prazoEntrega: 'Junho de 2027 (+70% concluída)',
+    taxaCondominioEstimada: 'A definir na entrega (lazer completo)',
+  },
 };

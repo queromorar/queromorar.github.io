@@ -1,7 +1,7 @@
 # Memória Operacional — WebSite Quero Morar
 
 **Última atualização:** 2026-12-10
-**Pasta de trabalho:** `F:\Antigravity - Quero Morar\WebSite\`
+**Pasta de trabalho:** `F:\Antigravity - Quero Morar\03_Redes\GitHub\WebSite\`
 
 ## Estado Atual
 - [x] Levantamento de dados reais dos Eps 01 (Nexus) e 02 (Esplendore) a partir dos roteiros e `pack_seo.json`.

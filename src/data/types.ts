@@ -15,6 +15,22 @@ export interface FichaItem {
   valor: string;
 }
 
+export interface SimulacaoEmpreendimento {
+  precoAPartir?: number;
+  aceitaMcmvFaixa4: boolean;
+  aceitaChequeMorarBem: boolean;
+  percentualFinanciamentoMax: number;
+  observacaoCurta: string;
+}
+
+export interface ComparativoEmpreendimento {
+  metragem: string;
+  valorM2: string;
+  distanciaMetro: string;
+  prazoEntrega: string;
+  taxaCondominioEstimada: string;
+}
+
 export interface Empreendimento {
   slug: string;
   episodio: string;
@@ -43,4 +59,6 @@ export interface Empreendimento {
   galeria: GaleriaItem[];
   ctaTexto: string;
   avisoCondicoes?: string;
+  simulacao?: SimulacaoEmpreendimento;
+  comparativo?: ComparativoEmpreendimento;
 }

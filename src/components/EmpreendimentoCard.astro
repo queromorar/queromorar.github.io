@@ -64,6 +64,14 @@ const waUrl = buildWhatsAppUrl({
       <a href={`/empreendimentos/${item.slug}`} class="btn btn-outline btn-sm" style="flex: 1;">
         Ver análise completa
       </a>
+      <button
+        type="button"
+        class="btn btn-outline btn-sm compare-toggle-btn"
+        data-compare-toggle={item.slug}
+        aria-pressed="false"
+      >
+        + Comparar
+      </button>
       <a
         href={waUrl}
         target="_blank"

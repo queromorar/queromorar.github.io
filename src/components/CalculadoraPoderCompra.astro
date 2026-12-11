@@ -1,0 +1,1074 @@
+---
+import type { Empreendimento } from '../data/types';
+import { SITE_CONFIG } from '../data/site';
+import WhatsAppIcon from './WhatsAppIcon.astro';
+
+interface Props {
+  empreendimentos: Empreendimento[];
+}
+
+const { empreendimentos } = Astro.props;
+
+const catalogoSerializado = empreendimentos.map((item) => ({
+  slug: item.slug,
+  nome: item.nome,
+  regiao: item.regiao,
+  imagemCapa: item.imagemCapa,
+  destaquePreco: item.destaquePreco,
+  simulacao: item.simulacao ?? {
+    aceitaMcmvFaixa4: false,
+    aceitaChequeMorarBem: false,
+    percentualFinanciamentoMax: 80,
+    observacaoCurta: item.destaquePreco,
+  },
+}));
+---
+
+<div class="calc-wrapper" id="calculadora-poder-compra">
+  <!-- Etapa 1: Gate de WhatsApp -->
+  <div class="calc-gate" id="calc-gate">
+    <div class="calc-gate-header">
+      <span class="badge badge-green">Acesso Gratuito · 100% Online</span>
+      <h3>Libere a Calculadora Reversa de Poder de Compra</h3>
+      <p>
+        Informe um número de <strong>WhatsApp válido</strong> para desbloquear o simulador na hora e descobrir seu teto no <strong>MCMV Faixa 4</strong>, <strong>Cheque Morar Bem (DF)</strong> e quais imóveis do catálogo cabem no seu bolso.
+      </p>
+    </div>
+
+    <form id="calc-gate-form" class="calc-gate-form" novalidate>
+      <div class="field-row">
+        <div class="field">
+          <label for="calc-whatsapp">Seu WhatsApp (com DDD) *</label>
+          <input
+            id="calc-whatsapp"
+            name="whatsapp"
+            type="tel"
+            inputmode="numeric"
+            autocomplete="tel"
+            placeholder="(61) 99999-9999"
+            maxlength="15"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label for="calc-nome">Seu nome (opcional)</label>
+          <input
+            id="calc-nome"
+            name="nome"
+            type="text"
+            autocomplete="name"
+            placeholder="Ex.: Mariana Silva"
+          />
+        </div>
+      </div>
+
+      <p class="calc-error" id="calc-gate-error" role="alert" hidden></p>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%;">
+        <WhatsAppIcon size={18} />
+        <span>Liberar Calculadora Agora</span>
+      </button>
+
+      <p class="calc-privacy">
+        Seu número é usado apenas para liberar a ferramenta e, se você quiser, enviar sua simulação personalizada ao Anderson Andrade ({SITE_CONFIG.corretor.creci}).
+      </p>
+    </form>
+  </div>
+
+  <!-- Etapa 2: Calculadora Desbloqueada -->
+  <div class="calc-unlocked" id="calc-unlocked" hidden>
+    <div class="calc-verified-bar">
+      <div class="calc-verified-info">
+        <span class="calc-verified-dot" aria-hidden="true"></span>
+        <span>
+          Simulador liberado para <strong id="calc-lead-display"></strong>
+        </span>
+      </div>
+      <button type="button" class="calc-change-btn" id="calc-change-wa">
+        Alterar WhatsApp
+      </button>
+    </div>
+
+    <div class="calc-body-grid">
+      <!-- Coluna de Entradas -->
+      <div class="calc-inputs-panel">
+        <div class="field">
+          <label for="calc-renda">Renda familiar bruta mensal</label>
+          <input
+            id="calc-renda"
+            type="text"
+            inputmode="numeric"
+            value="R$ 11.000"
+            data-currency="true"
+          />
+          <div class="calc-presets" aria-label="Atalhos de renda">
+            <button type="button" class="preset-chip" data-target="calc-renda" data-value="7500">R$ 7,5 mil</button>
+            <button type="button" class="preset-chip" data-target="calc-renda" data-value="10500">R$ 10,5 mil</button>
+            <button type="button" class="preset-chip" data-target="calc-renda" data-value="12000">R$ 12 mil</button>
+            <button type="button" class="preset-chip" data-target="calc-renda" data-value="15000">R$ 15 mil</button>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="calc-fgts">FGTS disponível</label>
+            <input
+              id="calc-fgts"
+              type="text"
+              inputmode="numeric"
+              value="R$ 30.000"
+              data-currency="true"
+            />
+          </div>
+
+          <div class="field">
+            <label for="calc-entrada">Entrada disponível (recursos próprios)</label>
+            <input
+              id="calc-entrada"
+              type="text"
+              inputmode="numeric"
+              value="R$ 20.000"
+              data-currency="true"
+            />
+          </div>
+        </div>
+
+        <label class="calc-checkbox-card" for="calc-cheque-df">
+          <input id="calc-cheque-df" type="checkbox" checked />
+          <div>
+            <strong>Elegível ao Cheque Morar Bem (DF)</strong>
+            <span>
+              Até +R$ 15.000 de subsídio do GDF (reside no DF há 5+ anos ou natural do DF, sem imóvel próprio e renda até R$ 12 mil).
+            </span>
+          </div>
+        </label>
+      </div>
+
+      <!-- Coluna de Resultado Instantâneo -->
+      <div class="calc-results-panel">
+        <div class="calc-result-hero">
+          <span class="calc-result-label">Poder de compra total estimado</span>
+          <strong class="calc-result-total" id="res-poder-total">R$ 0</strong>
+          <span class="calc-result-badge" id="res-programa-badge">MCMV Faixa 4</span>
+        </div>
+
+        <div class="calc-metrics-grid">
+          <div class="calc-metric">
+            <span>Teto aprox. de financiamento</span>
+            <strong id="res-teto-fin">R$ 0</strong>
+          </div>
+          <div class="calc-metric">
+            <span>Parcela máx. (30% renda)</span>
+            <strong id="res-parcela-max">R$ 0</strong>
+          </div>
+          <div class="calc-metric">
+            <span>FGTS + Entrada</span>
+            <strong id="res-recursos">R$ 0</strong>
+          </div>
+          <div class="calc-metric">
+            <span>Cheque Morar Bem DF</span>
+            <strong id="res-cheque-df">R$ 0</strong>
+          </div>
+        </div>
+
+        <div class="calc-bar-wrap" aria-label="Composição do poder de compra">
+          <div class="calc-bar">
+            <div class="calc-bar-seg seg-fin" id="bar-fin" style="width: 75%;"></div>
+            <div class="calc-bar-seg seg-rec" id="bar-rec" style="width: 20%;"></div>
+            <div class="calc-bar-seg seg-gdf" id="bar-gdf" style="width: 5%;"></div>
+          </div>
+          <div class="calc-bar-legend">
+            <span><i class="dot-fin"></i> Financiamento</span>
+            <span><i class="dot-rec"></i> FGTS + Entrada</span>
+            <span><i class="dot-gdf"></i> Cheque DF</span>
+          </div>
+        </div>
+
+        <p class="calc-rule-note" id="res-regra-nota"></p>
+      </div>
+    </div>
+
+    <!-- Catálogo Compatível -->
+    <div class="calc-matches">
+      <div class="calc-matches-header">
+        <h4>Empreendimentos do catálogo para o seu perfil</h4>
+        <span class="calc-matches-sub">Atualizado em tempo real conforme seus números</span>
+      </div>
+
+      <div class="calc-matches-grid" id="calc-matches-grid"></div>
+
+      <div class="calc-cta-footer">
+        <button type="button" class="btn btn-primary" id="calc-send-wa" style="width: 100%;">
+          <WhatsAppIcon size={18} />
+          <span>Enviar minha simulação completa no WhatsApp do Anderson</span>
+        </button>
+        <p class="calc-disclaimer">
+          *Estimativa referencial (prazo até 420 meses, comprometimento de 30% da renda, juros ref. MCMV/SBPE). Aprovação de crédito, avaliação Caixa e enquadramento no MCMV Faixa 4 ou Cheque Morar Bem dependem de análise documental individual.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script
+  is:inline
+  define:vars={{
+    catalogo: catalogoSerializado,
+    waNumber: SITE_CONFIG.whatsappE164,
+  }}
+>
+  (function () {
+    const STORAGE_KEY = 'qm_calc_lead_v1';
+
+    const gateEl = document.getElementById('calc-gate');
+    const unlockedEl = document.getElementById('calc-unlocked');
+    const gateForm = document.getElementById('calc-gate-form');
+    const gateError = document.getElementById('calc-gate-error');
+    const waInput = document.getElementById('calc-whatsapp');
+    const nomeInput = document.getElementById('calc-nome');
+    const leadDisplay = document.getElementById('calc-lead-display');
+    const changeWaBtn = document.getElementById('calc-change-wa');
+
+    const rendaInput = document.getElementById('calc-renda');
+    const fgtsInput = document.getElementById('calc-fgts');
+    const entradaInput = document.getElementById('calc-entrada');
+    const chequeInput = document.getElementById('calc-cheque-df');
+
+    const resTotal = document.getElementById('res-poder-total');
+    const resBadge = document.getElementById('res-programa-badge');
+    const resTetoFin = document.getElementById('res-teto-fin');
+    const resParcelaMax = document.getElementById('res-parcela-max');
+    const resRecursos = document.getElementById('res-recursos');
+    const resCheque = document.getElementById('res-cheque-df');
+    const resNota = document.getElementById('res-regra-nota');
+
+    const barFin = document.getElementById('bar-fin');
+    const barRec = document.getElementById('bar-rec');
+    const barGdf = document.getElementById('bar-gdf');
+    const matchesGrid = document.getElementById('calc-matches-grid');
+    const sendWaBtn = document.getElementById('calc-send-wa');
+
+    let currentLead = null;
+    let lastSim = null;
+
+    function formatBRL(value) {
+      return new Intl.NumberFormat('pt-BR', {
+        style: 'currency',
+        currency: 'BRL',
+        maximumFractionDigits: 0,
+      }).format(Math.max(0, Math.round(value || 0)));
+    }
+
+    function parseCurrency(str) {
+      const digits = String(str || '').replace(/\D/g, '');
+      return digits ? Number(digits) : 0;
+    }
+
+    function applyCurrencyMask(input) {
+      const val = parseCurrency(input.value);
+      input.value = val > 0 ? formatBRL(val) : 'R$ 0';
+    }
+
+    function formatPhoneMask(raw) {
+      const d = String(raw || '').replace(/\D/g, '').slice(0, 11);
+      if (d.length === 0) return '';
+      if (d.length <= 2) return `(${d}`;
+      if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+      if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+      return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+    }
+
+    function isValidBrazilianWhatsApp(raw) {
+      const digits = String(raw || '').replace(/\D/g, '');
+      if (digits.length !== 10 && digits.length !== 11) return false;
+      if (/^(\d)\1+$/.test(digits)) return false;
+
+      const ddd = Number(digits.slice(0, 2));
+      if (ddd < 11 || ddd > 99) return false;
+
+      if (digits.length === 11 && digits[2] !== '9') return false;
+      if (digits.length === 10 && Number(digits[2]) < 2) return false;
+      return true;
+    }
+
+    function unlockCalculator(lead) {
+      currentLead = lead;
+      const label = lead.nome ? `${lead.nome} (${lead.whatsapp})` : lead.whatsapp;
+      if (leadDisplay) leadDisplay.textContent = label;
+      if (gateEl) gateEl.hidden = true;
+      if (unlockedEl) unlockedEl.hidden = false;
+      recalculate();
+    }
+
+    function lockCalculator() {
+      if (gateEl) gateEl.hidden = false;
+      if (unlockedEl) unlockedEl.hidden = true;
+      if (waInput && currentLead) {
+        waInput.value = currentLead.whatsapp;
+      }
+      if (nomeInput && currentLead?.nome) {
+        nomeInput.value = currentLead.nome;
+      }
+    }
+
+    function computeSimulation() {
+      const renda = parseCurrency(rendaInput?.value);
+      const fgts = parseCurrency(fgtsInput?.value);
+      const entrada = parseCurrency(entradaInput?.value);
+      const querCheque = Boolean(chequeInput?.checked);
+
+      const parcelaMax = renda * 0.3;
+
+      let programa = 'Informe sua renda';
+      let taxaAnual = 0.1;
+      let tetoImovelPrograma = null;
+      let elegivelChequePorRenda = false;
+      let regraNota = 'Digite sua renda familiar bruta para estimar o financiamento.';
+
+      if (renda > 0 && renda <= 8600) {
+        programa = 'MCMV Faixas 1–3';
+        taxaAnual = 0.0816;
+        tetoImovelPrograma = 350000;
+        elegivelChequePorRenda = true;
+        regraNota =
+          'Enquadramento estimado nas Faixas 1 a 3 do MCMV (juros ref. ~8,16% a.a., até 420 meses, teto de imóvel de R$ 350 mil).';
+      } else if (renda > 8600 && renda <= 12000) {
+        programa = 'MCMV Faixa 4';
+        taxaAnual = 0.1;
+        tetoImovelPrograma = 500000;
+        elegivelChequePorRenda = true;
+        regraNota =
+          'Enquadramento estimado no MCMV Faixa 4 (juros ref. ~10,0% a.a., até 420 meses, teto de imóvel de R$ 500 mil).';
+      } else if (renda > 12000) {
+        programa = 'SBPE / SFH (Mercado)';
+        taxaAnual = 0.1149;
+        tetoImovelPrograma = null;
+        elegivelChequePorRenda = false;
+        regraNota =
+          'Renda acima de R$ 12 mil: simulação pela linha SBPE/SFH (juros ref. ~11,49% a.a., até 420 meses), sem limite de R$ 500 mil.';
+      }
+
+      const i = taxaAnual / 12;
+      const n = 420;
+      const tetoFinanciamento =
+        renda > 0 ? (parcelaMax * (1 - Math.pow(1 + i, -n))) / i : 0;
+
+      const bonusCheque = querCheque && elegivelChequePorRenda ? 15000 : 0;
+      if (querCheque && renda > 12000) {
+        regraNota += ' Cheque Morar Bem DF não aplicado por renda acima de R$ 12 mil.';
+      }
+
+      const recursosProprios = fgts + entrada;
+      const poderCompraTotal = tetoFinanciamento + recursosProprios + bonusCheque;
+
+      return {
+        renda,
+        fgts,
+        entrada,
+        querCheque,
+        parcelaMax,
+        programa,
+        tetoImovelPrograma,
+        tetoFinanciamento,
+        bonusCheque,
+        recursosProprios,
+        poderCompraTotal,
+        regraNota,
+      };
+    }
+
+    function evaluateProperty(item, sim) {
+      const s = item.simulacao || {};
+      const preco = s.precoAPartir;
+
+      if (typeof preco === 'number' && preco > 0) {
+        const diff = sim.poderCompraTotal - preco;
+        if (diff >= 0) {
+          return {
+            status: 'fit',
+            badge: 'Cabe no seu bolso',
+            detail: `Seu poder de compra estimado (${formatBRL(sim.poderCompraTotal)}) cobre o valor inicial de ${formatBRL(preco)}.${
+              s.aceitaMcmvFaixa4 && sim.renda > 8600 && sim.renda <= 12000
+                ? ' Compatível com MCMV Faixa 4.'
+                : ''
+            }`,
+          };
+        }
+        if (sim.poderCompraTotal >= preco * 0.88) {
+          return {
+            status: 'close',
+            badge: `Quase lá (${formatBRL(Math.abs(diff))})`,
+            detail: `Falta cerca de ${formatBRL(Math.abs(diff))} para o valor inicial de ${formatBRL(preco)}. Vale simular fluxo na obra ou composição de renda.`,
+          };
+        }
+        return {
+          status: 'over',
+          badge: `Faltam ${formatBRL(Math.abs(diff))}`,
+          detail: `Valor inicial de referência: ${formatBRL(preco)}. Aumentando entrada/FGTS ou compondo renda, pode entrar no radar.`,
+        };
+      }
+
+      // Empreendimento com valor sob consulta (ex: Residencial Esplendore: 29% obra + 71% habite-se)
+      const pctFin = (s.percentualFinanciamentoMax || 71) / 100;
+      const tetoImovelPeloSaldo = sim.tetoFinanciamento / pctFin;
+      return {
+        status: 'consult',
+        badge: 'Sob consulta · Fluxo na obra',
+        detail: `Com seu teto de financiamento, os ${Math.round(pctFin * 100)}% no habite-se comportam unidades de até ~${formatBRL(tetoImovelPeloSaldo)} (29% pagos até a entrega).`,
+      };
+    }
+
+    function buildWhatsAppMessage(sim, empreendimentoNome) {
+      const nomeLead = currentLead?.nome ? `${currentLead.nome} ` : '';
+      const waLead = currentLead?.whatsapp || '';
+      const alvo = empreendimentoNome
+        ? `com interesse no ${empreendimentoNome}`
+        : 'para comparar opções no DF';
+
+      const msg =
+        `Olá Anderson! Sou ${nomeLead}(WhatsApp: ${waLead}). Fiz a simulação na Calculadora Reversa do site Quero Morar ${alvo}:\n` +
+        `• Renda familiar: ${formatBRL(sim.renda)}\n` +
+        `• FGTS: ${formatBRL(sim.fgts)} | Entrada: ${formatBRL(sim.entrada)}\n` +
+        `• Cheque Morar Bem DF: ${sim.bonusCheque > 0 ? formatBRL(sim.bonusCheque) : 'Não aplicado'}\n` +
+        `• Enquadramento est.: ${sim.programa}\n` +
+        `• Teto de financiamento est.: ${formatBRL(sim.tetoFinanciamento)}\n` +
+        `• Poder de compra total est.: ${formatBRL(sim.poderCompraTotal)}\n` +
+        `[ref:home:calculadora_reversa]`;
+
+      return `https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`;
+    }
+
+    function renderMatches(sim) {
+      if (!matchesGrid) return;
+      matchesGrid.innerHTML = '';
+
+      catalogo.forEach((item) => {
+        const evalRes = evaluateProperty(item, sim);
+        const card = document.createElement('article');
+        card.className = `match-card match-${evalRes.status}`;
+
+        const waHref = buildWhatsAppMessage(sim, item.nome);
+
+        card.innerHTML = `
+          <div class="match-top">
+            <div>
+              <span class="match-region">${item.regiao}</span>
+              <h5>${item.nome}</h5>
+            </div>
+            <span class="match-badge status-${evalRes.status}">${evalRes.badge}</span>
+          </div>
+          <p class="match-detail">${evalRes.detail}</p>
+          <p class="match-obs">${item.simulacao?.observacaoCurta || item.destaquePreco}</p>
+          <div class="match-actions">
+            <a href="/empreendimentos/${item.slug}" class="btn btn-outline btn-sm">Ver análise</a>
+            <a href="${waHref}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" data-track="whatsapp" data-empreendimento="${item.slug}" data-origem="calculadora">
+              Simular este
+            </a>
+          </div>
+        `;
+        matchesGrid.appendChild(card);
+      });
+    }
+
+    function recalculate() {
+      const sim = computeSimulation();
+      lastSim = sim;
+
+      if (resTotal) resTotal.textContent = formatBRL(sim.poderCompraTotal);
+      if (resBadge) resBadge.textContent = sim.programa;
+      if (resTetoFin) resTetoFin.textContent = formatBRL(sim.tetoFinanciamento);
+      if (resParcelaMax) resParcelaMax.textContent = `${formatBRL(sim.parcelaMax)}/mês`;
+      if (resRecursos) resRecursos.textContent = formatBRL(sim.recursosProprios);
+      if (resCheque) resCheque.textContent = sim.bonusCheque > 0 ? `+ ${formatBRL(sim.bonusCheque)}` : 'R$ 0';
+      if (resNota) resNota.textContent = sim.regraNota;
+
+      const total = Math.max(sim.poderCompraTotal, 1);
+      if (barFin) barFin.style.width = `${(sim.tetoFinanciamento / total) * 100}%`;
+      if (barRec) barRec.style.width = `${(sim.recursosProprios / total) * 100}%`;
+      if (barGdf) barGdf.style.width = `${(sim.bonusCheque / total) * 100}%`;
+
+      renderMatches(sim);
+    }
+
+    // Máscara de telefone no gate
+    if (waInput) {
+      waInput.addEventListener('input', () => {
+        waInput.value = formatPhoneMask(waInput.value);
+        if (gateError) gateError.hidden = true;
+      });
+    }
+
+    // Submit do gate
+    if (gateForm) {
+      gateForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const rawWa = waInput?.value || '';
+        const nome = (nomeInput?.value || '').trim();
+
+        if (!isValidBrazilianWhatsApp(rawWa)) {
+          if (gateError) {
+            gateError.textContent =
+              'Digite um WhatsApp válido com DDD (ex.: (61) 99999-9999).';
+            gateError.hidden = false;
+          }
+          waInput?.focus();
+          return;
+        }
+
+        const lead = {
+          whatsapp: formatPhoneMask(rawWa),
+          nome,
+        };
+
+        try {
+          sessionStorage.setItem(STORAGE_KEY, JSON.stringify(lead));
+        } catch {}
+
+        if (typeof window.gtag === 'function') {
+          window.gtag('event', 'calculadora_desbloqueada', {
+            origem: 'home',
+          });
+        }
+
+        unlockCalculator(lead);
+      });
+    }
+
+    if (changeWaBtn) {
+      changeWaBtn.addEventListener('click', () => {
+        lockCalculator();
+        waInput?.focus();
+      });
+    }
+
+    // Máscara de moeda e recálculo em tempo real
+    [rendaInput, fgtsInput, entradaInput].forEach((input) => {
+      if (!input) return;
+      input.addEventListener('input', () => {
+        applyCurrencyMask(input);
+        recalculate();
+      });
+    });
+
+    if (chequeInput) {
+      chequeInput.addEventListener('change', recalculate);
+    }
+
+    // Presets rápidos de renda
+    document.querySelectorAll('.preset-chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-target');
+        const val = Number(btn.getAttribute('data-value') || 0);
+        const target = targetId ? document.getElementById(targetId) : null;
+        if (target) {
+          target.value = formatBRL(val);
+          recalculate();
+        }
+      });
+    });
+
+    if (sendWaBtn) {
+      sendWaBtn.addEventListener('click', () => {
+        if (!lastSim) return;
+        const url = buildWhatsAppMessage(lastSim);
+        if (typeof window.gtag === 'function') {
+          window.gtag('event', 'whatsapp_click', {
+            empreendimento: 'calculadora_reversa',
+            origem: 'simulacao_home',
+          });
+        }
+        window.open(url, '_blank', 'noopener,noreferrer');
+      });
+    }
+
+    // Restaura sessão caso já tenha liberado nesta aba
+    try {
+      const saved = sessionStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && isValidBrazilianWhatsApp(parsed.whatsapp)) {
+          unlockCalculator(parsed);
+        }
+      }
+    } catch {}
+  })();
+</script>
+
+<style>
+  .calc-wrapper {
+    background: var(--qm-petroleo-card);
+    border: 1px solid var(--qm-borda);
+    border-radius: var(--qm-radius);
+    padding: 28px;
+    box-shadow: var(--qm-shadow);
+  }
+
+  .calc-gate {
+    max-width: 620px;
+    margin: 0 auto;
+    display: grid;
+    gap: 20px;
+  }
+
+  .calc-gate-header h3 {
+    margin: 12px 0 8px;
+    font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+    font-weight: 800;
+    line-height: 1.25;
+  }
+
+  .calc-gate-header p {
+    margin: 0;
+    color: var(--qm-texto-suave);
+    font-size: 0.95rem;
+  }
+
+  .calc-gate-form {
+    display: grid;
+    gap: 14px;
+  }
+
+  .calc-error {
+    margin: 0;
+    padding: 10px 14px;
+    border-radius: var(--qm-radius-sm);
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    color: #fcd34d;
+    font-size: 0.86rem;
+    font-weight: 600;
+  }
+
+  .calc-privacy {
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--qm-texto-suave);
+    text-align: center;
+  }
+
+  .calc-verified-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 18px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid var(--qm-borda);
+    font-size: 0.86rem;
+  }
+
+  .calc-verified-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--qm-texto-suave);
+  }
+
+  .calc-verified-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--qm-verde);
+    box-shadow: 0 0 0 4px rgba(37, 211, 102, 0.2);
+  }
+
+  .calc-change-btn {
+    background: transparent;
+    border: 1px solid var(--qm-borda);
+    color: var(--qm-texto-suave);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .calc-change-btn:hover {
+    border-color: var(--qm-verde);
+    color: var(--qm-verde);
+  }
+
+  .calc-body-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+    align-items: start;
+  }
+
+  .calc-inputs-panel {
+    display: grid;
+    gap: 18px;
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .field {
+    display: grid;
+    gap: 6px;
+  }
+
+  .field label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--qm-linhas);
+  }
+
+  .field input {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: var(--qm-radius-sm);
+    border: 1px solid var(--qm-borda);
+    background: var(--qm-petroleo-escuro);
+    color: var(--qm-linhas);
+    font-family: inherit;
+    font-size: 0.96rem;
+    font-weight: 600;
+  }
+
+  .field input:focus {
+    outline: none;
+    border-color: var(--qm-verde);
+  }
+
+  .calc-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 2px;
+  }
+
+  .preset-chip {
+    background: rgba(8, 28, 34, 0.7);
+    border: 1px solid var(--qm-borda);
+    color: var(--qm-texto-suave);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-family: inherit;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .preset-chip:hover {
+    border-color: var(--qm-verde);
+    color: var(--qm-verde);
+  }
+
+  .calc-checkbox-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px;
+    border-radius: var(--qm-radius-sm);
+    border: 1px solid var(--qm-borda);
+    background: rgba(8, 28, 34, 0.55);
+    cursor: pointer;
+  }
+
+  .calc-checkbox-card input {
+    margin-top: 3px;
+    width: 18px;
+    height: 18px;
+    accent-color: var(--qm-verde);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .calc-checkbox-card strong {
+    display: block;
+    font-size: 0.88rem;
+    margin-bottom: 3px;
+  }
+
+  .calc-checkbox-card span {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--qm-texto-suave);
+    line-height: 1.45;
+  }
+
+  .calc-results-panel {
+    background: var(--qm-petroleo-escuro);
+    border: 1px solid var(--qm-borda);
+    border-radius: var(--qm-radius-sm);
+    padding: 22px;
+    display: grid;
+    gap: 16px;
+  }
+
+  .calc-result-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .calc-result-label {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--qm-texto-suave);
+    font-weight: 700;
+  }
+
+  .calc-result-total {
+    font-size: clamp(1.8rem, 3.2vw, 2.35rem);
+    font-weight: 800;
+    color: var(--qm-verde);
+    line-height: 1.1;
+  }
+
+  .calc-result-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    background: rgba(37, 211, 102, 0.14);
+    color: var(--qm-verde);
+    border: 1px solid rgba(37, 211, 102, 0.35);
+  }
+
+  .calc-metrics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .calc-metric {
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: rgba(18, 56, 68, 0.45);
+    border: 1px solid var(--qm-borda);
+  }
+
+  .calc-metric span {
+    display: block;
+    font-size: 0.74rem;
+    color: var(--qm-texto-suave);
+  }
+
+  .calc-metric strong {
+    display: block;
+    font-size: 0.96rem;
+    margin-top: 2px;
+  }
+
+  .calc-bar-wrap {
+    display: grid;
+    gap: 8px;
+  }
+
+  .calc-bar {
+    display: flex;
+    height: 10px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: rgba(232, 241, 242, 0.1);
+  }
+
+  .calc-bar-seg {
+    transition: width 0.2s ease;
+  }
+
+  .seg-fin {
+    background: var(--qm-verde);
+  }
+
+  .seg-rec {
+    background: #38bdf8;
+  }
+
+  .seg-gdf {
+    background: #f59e0b;
+  }
+
+  .calc-bar-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 0.74rem;
+    color: var(--qm-texto-suave);
+  }
+
+  .calc-bar-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .calc-bar-legend i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .dot-fin {
+    background: var(--qm-verde);
+  }
+  .dot-rec {
+    background: #38bdf8;
+  }
+  .dot-gdf {
+    background: #f59e0b;
+  }
+
+  .calc-rule-note {
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--qm-texto-suave);
+    line-height: 1.45;
+  }
+
+  .calc-matches {
+    margin-top: 26px;
+    padding-top: 24px;
+    border-top: 1px solid var(--qm-borda);
+    display: grid;
+    gap: 16px;
+  }
+
+  .calc-matches-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .calc-matches-header h4 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 800;
+  }
+
+  .calc-matches-sub {
+    font-size: 0.8rem;
+    color: var(--qm-texto-suave);
+  }
+
+  .calc-matches-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  :global(.match-card) {
+    background: var(--qm-petroleo-escuro);
+    border: 1px solid var(--qm-borda);
+    border-radius: var(--qm-radius-sm);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  :global(.match-card.match-fit) {
+    border-color: rgba(37, 211, 102, 0.5);
+  }
+
+  :global(.match-top) {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  :global(.match-region) {
+    font-size: 0.74rem;
+    color: var(--qm-texto-suave);
+    display: block;
+  }
+
+  :global(.match-top h5) {
+    margin: 2px 0 0;
+    font-size: 1.02rem;
+    font-weight: 800;
+  }
+
+  :global(.match-badge) {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  :global(.status-fit) {
+    background: rgba(37, 211, 102, 0.16);
+    color: var(--qm-verde);
+    border: 1px solid rgba(37, 211, 102, 0.4);
+  }
+
+  :global(.status-close) {
+    background: rgba(245, 158, 11, 0.16);
+    color: #fcd34d;
+    border: 1px solid rgba(245, 158, 11, 0.4);
+  }
+
+  :global(.status-consult) {
+    background: rgba(56, 189, 248, 0.15);
+    color: #7dd3fc;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+  }
+
+  :global(.status-over) {
+    background: rgba(232, 241, 242, 0.08);
+    color: var(--qm-texto-suave);
+    border: 1px solid var(--qm-borda);
+  }
+
+  :global(.match-detail) {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--qm-linhas);
+    line-height: 1.45;
+  }
+
+  :global(.match-obs) {
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--qm-texto-suave);
+  }
+
+  :global(.match-actions) {
+    margin-top: auto;
+    padding-top: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .calc-cta-footer {
+    display: grid;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .calc-disclaimer {
+    margin: 0;
+    font-size: 0.74rem;
+    color: var(--qm-texto-suave);
+    line-height: 1.45;
+  }
+
+  @media (max-width: 900px) {
+    .calc-wrapper {
+      padding: 20px;
+    }
+
+    .calc-body-grid,
+    .calc-matches-grid,
+    .field-row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

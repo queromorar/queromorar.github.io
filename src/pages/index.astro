@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import EmpreendimentoCard from '../components/EmpreendimentoCard.astro';
+import ComparadorEmpreendimentos from '../components/ComparadorEmpreendimentos.astro';
+import CalculadoraPoderCompra from '../components/CalculadoraPoderCompra.astro';
 import WhatsAppIcon from '../components/WhatsAppIcon.astro';
 import { EMPREENDIMENTOS } from '../data/empreendimentos';
 import { SITE_CONFIG } from '../data/site';
@@ -97,6 +99,8 @@ const waHeroUrl = buildWhatsAppUrl({
       <div class="grid-2">
         {EMPREENDIMENTOS.map((item) => <EmpreendimentoCard item={item} />)}
       </div>
+
+      <ComparadorEmpreendimentos empreendimentos={EMPREENDIMENTOS} />
     </div>
   </section>
 
@@ -138,89 +142,18 @@ const waHeroUrl = buildWhatsAppUrl({
   </section>
 
   <section id="simulacao" class="section section-dark-alt">
-    <div class="container sim-grid">
-      <div>
-        <span class="badge badge-green">Atendimento Personalizado</span>
-        <h2 style="font-size: clamp(1.6rem, 3vw, 2.2rem); margin: 12px 0;">
-          Quer saber qual empreendimento cabe no seu orçamento?
-        </h2>
-        <p style="color: var(--qm-texto-suave); margin-bottom: 18px;">
-          Preencha os dados ao lado para abrir uma conversa direta no WhatsApp do Anderson Andrade já com o seu perfil pré-preenchido.
+    <div class="container">
+      <div class="section-header" style="margin-bottom: 28px;">
+        <span class="badge badge-green">Calculadora Reversa de Poder de Compra</span>
+        <h2>Descubra quanto você pode financiar e o que cabe no seu bolso</h2>
+        <p>
+          Em vez de escolher só pela faixa de renda, informe renda familiar, FGTS e entrada disponível. Calculamos seu teto aproximado considerando <strong>MCMV Faixa 4</strong> e <strong>Cheque Morar Bem (DF)</strong> e cruzamos na hora com o catálogo.
         </p>
-        <ul style="padding-left: 18px; color: var(--qm-texto-suave); display: grid; gap: 8px; font-size: 0.94rem;">
-          <li>Receba tabela atualizada e disponibilidade real de unidades</li>
-          <li>Tire dúvidas sobre entrada, FGTS e aprovação de crédito</li>
-          <li>Agende visita presencial ou ao apartamento decorado</li>
-        </ul>
       </div>
 
-      <form class="sim-form" id="form-simulacao-home">
-        <div class="field">
-          <label for="sim-nome">Seu nome</label>
-          <input id="sim-nome" name="nome" type="text" placeholder="Ex.: Mariana Silva" required />
-        </div>
-
-        <div class="field">
-          <label for="sim-empreendimento">Empreendimento de interesse</label>
-          <select id="sim-empreendimento" name="empreendimento">
-            <option value="Nexus Urban Residence (Taguatinga Sul)">Nexus Urban Residence (Taguatinga Sul)</option>
-            <option value="Residencial Esplendore (Taguatinga Norte)">Residencial Esplendore (Taguatinga Norte)</option>
-            <option value="Ainda estou comparando opções no DF">Ainda estou comparando opções no DF</option>
-          </select>
-        </div>
-
-        <div class="field-row">
-          <div class="field">
-            <label for="sim-renda">Renda familiar aproximada</label>
-            <select id="sim-renda" name="renda">
-              <option value="Até R$ 8 mil">Até R$ 8 mil</option>
-              <option value="De R$ 8 mil a R$ 13 mil" selected>De R$ 8 mil a R$ 13 mil</option>
-              <option value="Acima de R$ 13 mil">Acima de R$ 13 mil</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="sim-objetivo">Objetivo</label>
-            <select id="sim-objetivo" name="objetivo">
-              <option value="Primeiro imóvel / moradia">Primeiro imóvel / moradia</option>
-              <option value="Trocar de imóvel (mais espaço)">Trocar de imóvel (mais espaço)</option>
-              <option value="Investimento">Investimento</option>
-            </select>
-          </div>
-        </div>
-
-        <button type="submit" class="btn btn-primary" style="width: 100%;">
-          <WhatsAppIcon size={18} />
-          <span>Enviar simulação no WhatsApp</span>
-        </button>
-      </form>
+      <CalculadoraPoderCompra empreendimentos={EMPREENDIMENTOS} />
     </div>
   </section>
-
-  <script is:inline define:vars={{ waNumber: SITE_CONFIG.whatsappE164 }}>
-    const form = document.getElementById('form-simulacao-home');
-    if (form) {
-      form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const data = new FormData(form);
-        const nome = String(data.get('nome') || '').trim();
-        const emp = String(data.get('empreendimento') || '');
-        const renda = String(data.get('renda') || '');
-        const objetivo = String(data.get('objetivo') || '');
-
-        const msg = `Olá Anderson! Meu nome é ${nome}. Vim pelo site Quero Morar e quero simular: ${emp}. Objetivo: ${objetivo}. Renda familiar aproximada: ${renda}. [ref:home:simulacao]`;
-        const url = `https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`;
-
-        if (typeof window.gtag === 'function') {
-          window.gtag('event', 'whatsapp_click', {
-            empreendimento: emp,
-            origem: 'simulacao_home',
-          });
-        }
-        window.open(url, '_blank', 'noopener,noreferrer');
-      });
-    }
-  </script>
 </BaseLayout>
 
 <style>
@@ -314,55 +247,8 @@ const waHeroUrl = buildWhatsAppUrl({
     color: var(--qm-linhas);
   }
 
-  .sim-grid {
-    display: grid;
-    grid-template-columns: 1fr 1.05fr;
-    gap: 36px;
-    align-items: center;
-  }
-
-  .sim-form {
-    background: var(--qm-petroleo-card);
-    border: 1px solid var(--qm-borda);
-    border-radius: var(--qm-radius);
-    padding: 28px;
-    display: grid;
-    gap: 16px;
-  }
-
-  .field-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
-  }
-
-  .field {
-    display: grid;
-    gap: 6px;
-  }
-
-  .field label {
-    font-size: 0.82rem;
-    font-weight: 700;
-    color: var(--qm-linhas);
-  }
-
-  .field input,
-  .field select {
-    width: 100%;
-    padding: 12px 14px;
-    border-radius: var(--qm-radius-sm);
-    border: 1px solid var(--qm-borda);
-    background: var(--qm-petroleo-escuro);
-    color: var(--qm-linhas);
-    font-family: inherit;
-    font-size: 0.92rem;
-  }
-
   @media (max-width: 900px) {
-    .hero-grid,
-    .sim-grid,
-    .field-row {
+    .hero-grid {
       grid-template-columns: 1fr;
     }
   }

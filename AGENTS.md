@@ -1,6 +1,6 @@
 # Quero Morar WebSite — Regras e Memória do Agente (`AGENTS.md`)
 
-Pasta de trabalho exclusiva do site oficial do **Quero Morar**: `F:\Antigravity - Quero Morar\WebSite\`
+Pasta de trabalho exclusiva do site oficial do **Quero Morar**: `F:\Antigravity - Quero Morar\03_Redes\GitHub\WebSite\`
 
 ## 1. Isolamento Obrigatório de Conta (Regra Crítica)
 - **Conta Google única para tudo do site:** `contato.queromorar@gmail.com`
@@ -11,7 +11,7 @@ Pasta de trabalho exclusiva do site oficial do **Quero Morar**: `F:\Antigravity 
 - **PROIBIDO:** nunca vincular, autenticar, testar ou misturar qualquer recurso com `teodoro.gomes@gmail.com`.
 
 ## 2. Identidade Visual Oficial (Somente Leitura do Kit Gráfico)
-- Fonte de referência: `F:\Antigravity - Quero Morar\ClaudeMode\assets\Kit Grafico\`
+- Fonte de referência: `F:\Antigravity - Quero Morar\04_Motor\ClaudeMode\assets\Kit Grafico\`
 - **NUNCA alterar** qualquer arquivo dentro de `ClaudeMode\`. Copiar apenas os ativos necessários para `WebSite\public\brand\` ou `WebSite\src\assets\`.
 - **Paleta oficial (Tema Verde):**
   - Petróleo (fundo principal): `#0d2a33`

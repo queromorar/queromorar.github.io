@@ -1,0 +1,582 @@
+---
+import type { Empreendimento } from '../data/types';
+import { SITE_CONFIG } from '../data/site';
+import WhatsAppIcon from './WhatsAppIcon.astro';
+
+interface Props {
+  empreendimentos: Empreendimento[];
+}
+
+const { empreendimentos } = Astro.props;
+
+const catalogoComparador = empreendimentos.map((item) => ({
+  slug: item.slug,
+  nome: item.nome,
+  episodio: item.episodio,
+  regiao: item.regiao,
+  imagemCapa: item.imagemCapa,
+  destaquePreco: item.destaquePreco,
+  vagas: item.vagas,
+  comparativo: item.comparativo ?? {
+    metragem: item.metragens,
+    valorM2: 'Sob consulta',
+    distanciaMetro: 'Ver análise completa',
+    prazoEntrega: item.previsaoEntrega,
+    taxaCondominioEstimada: 'A definir na entrega',
+  },
+}));
+---
+
+<div class="comp-box" id="comparador">
+  <div class="comp-header">
+    <div>
+      <span class="badge badge-green">Comparador Lado a Lado</span>
+      <h3>Compare 2 ou 3 empreendimentos</h3>
+      <p>
+        Selecione os empreendimentos abaixo (ou clique em <strong>+ Comparar</strong> nos cards acima) para colocar ficha, m², metrô, entrega e condomínio lado a lado.
+      </p>
+    </div>
+
+    <div class="comp-controls">
+      <div class="comp-pills" id="comp-pills" role="group" aria-label="Selecionar empreendimentos para comparar">
+        {
+          catalogoComparador.map((item) => (
+            <button
+              type="button"
+              class="comp-pill"
+              data-comp-pill={item.slug}
+              aria-pressed="false"
+            >
+              <span class="comp-pill-check" aria-hidden="true">✓</span>
+              <span>{item.nome}</span>
+            </button>
+          ))
+        }
+      </div>
+
+      <button type="button" class="btn btn-outline btn-sm" id="comp-clear-btn">
+        Limpar seleção
+      </button>
+    </div>
+  </div>
+
+  <p class="comp-limit-msg" id="comp-limit-msg" role="status" hidden></p>
+
+  <div class="comp-empty" id="comp-empty" hidden>
+    <p>
+      Selecione pelo menos <strong>2 empreendimentos</strong> (máximo de 3) para visualizar a comparação lado a lado.
+    </p>
+    <button type="button" class="btn btn-primary btn-sm" id="comp-preset-btn">
+      Comparar {catalogoComparador.slice(0, 2).map((i) => i.nome).join(' vs ')}
+    </button>
+  </div>
+
+  <div class="comp-table-wrap" id="comp-table-wrap">
+    <table class="comp-table" id="comp-table">
+      <thead id="comp-thead"></thead>
+      <tbody id="comp-tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="comp-footer" id="comp-footer">
+    <button type="button" class="btn btn-primary" id="comp-wa-btn">
+      <WhatsAppIcon size={18} />
+      <span>Tirar dúvida sobre essa comparação no WhatsApp</span>
+    </button>
+    <span class="comp-note">
+      *Valores e estimativas de condomínio sujeitos a alteração pela construtora e definição em assembleia de entrega.
+    </span>
+  </div>
+</div>
+
+<!-- Barra flutuante discreta quando usuário interage pelos cards -->
+<div class="comp-float-bar" id="comp-float-bar" hidden>
+  <span id="comp-float-text"></span>
+  <a href="#comparador" class="btn btn-primary btn-sm">Ver comparação</a>
+</div>
+
+<script
+  is:inline
+  define:vars={{
+    catalogo: catalogoComparador,
+    waNumber: SITE_CONFIG.whatsappE164,
+  }}
+>
+  (function () {
+    const MAX_SELECT = 3;
+    let selected = [];
+
+    const pills = document.querySelectorAll('[data-comp-pill]');
+    const cardButtons = document.querySelectorAll('[data-compare-toggle]');
+    const clearBtn = document.getElementById('comp-clear-btn');
+    const presetBtn = document.getElementById('comp-preset-btn');
+    const limitMsg = document.getElementById('comp-limit-msg');
+    const emptyEl = document.getElementById('comp-empty');
+    const tableWrap = document.getElementById('comp-table-wrap');
+    const thead = document.getElementById('comp-thead');
+    const tbody = document.getElementById('comp-tbody');
+    const footerEl = document.getElementById('comp-footer');
+    const waBtn = document.getElementById('comp-wa-btn');
+    const floatBar = document.getElementById('comp-float-bar');
+    const floatText = document.getElementById('comp-float-text');
+
+    function showLimitWarning(msg) {
+      if (!limitMsg) return;
+      limitMsg.textContent = msg;
+      limitMsg.hidden = false;
+      setTimeout(() => {
+        if (limitMsg) limitMsg.hidden = true;
+      }, 3200);
+    }
+
+    function triggerFloatGlow() {
+      if (!floatBar) return;
+      floatBar.classList.remove('is-glowing');
+      void floatBar.offsetWidth;
+      floatBar.classList.add('is-glowing');
+    }
+
+    function toggleSlug(slug, fromCard) {
+      const idx = selected.indexOf(slug);
+      let added = false;
+      if (idx >= 0) {
+        selected.splice(idx, 1);
+      } else {
+        if (selected.length >= MAX_SELECT) {
+          showLimitWarning('Você pode comparar no máximo 3 empreendimentos por vez.');
+          return;
+        }
+        selected.push(slug);
+        added = true;
+      }
+      render();
+      if (fromCard && added && floatBar) {
+        triggerFloatGlow();
+      }
+    }
+
+    function syncButtons() {
+      pills.forEach((btn) => {
+        const slug = btn.getAttribute('data-comp-pill');
+        const active = slug ? selected.includes(slug) : false;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+
+      cardButtons.forEach((btn) => {
+        const slug = btn.getAttribute('data-compare-toggle');
+        const active = slug ? selected.includes(slug) : false;
+        btn.classList.toggle('is-selected', active);
+        btn.setAttribute('aria-pressed', String(active));
+        btn.textContent = active ? 'Comparando' : '+ Comparar';
+      });
+
+      if (floatBar && floatText) {
+        if (selected.length === 0) {
+          floatBar.hidden = true;
+        } else {
+          floatText.textContent =
+            selected.length === 1
+              ? '1 selecionado · escolha mais 1 para comparar'
+              : `${selected.length} selecionados para comparar`;
+        }
+      }
+    }
+
+    function renderTable() {
+      const items = selected
+        .map((slug) => catalogo.find((c) => c.slug === slug))
+        .filter(Boolean);
+
+      const ready = items.length >= 2;
+      if (emptyEl) emptyEl.hidden = ready;
+      if (tableWrap) tableWrap.hidden = !ready;
+      if (footerEl) footerEl.hidden = !ready;
+
+      if (!ready || !thead || !tbody) return;
+
+      thead.innerHTML = `
+        <tr>
+          <th class="comp-attr-col">Critério</th>
+          ${items
+            .map(
+              (item) => `
+            <th>
+              <div class="comp-th-card">
+                <span class="comp-th-ep">${item.episodio} · ${item.regiao}</span>
+                <a href="/empreendimentos/${item.slug}" class="comp-th-title">${item.nome}</a>
+              </div>
+            </th>
+          `
+            )
+            .join('')}
+        </tr>
+      `;
+
+      const rows = [
+        {
+          label: 'Metragem',
+          get: (item) => item.comparativo.metragem,
+        },
+        {
+          label: 'Valor do m²',
+          get: (item) => item.comparativo.valorM2,
+        },
+        {
+          label: 'Distância do metrô',
+          get: (item) => item.comparativo.distanciaMetro,
+        },
+        {
+          label: 'Prazo de entrega',
+          get: (item) => item.comparativo.prazoEntrega,
+        },
+        {
+          label: 'Condomínio estimado',
+          get: (item) => item.comparativo.taxaCondominioEstimada,
+        },
+        {
+          label: 'Vagas',
+          get: (item) => item.vagas,
+        },
+        {
+          label: 'Condições / Preço',
+          get: (item) => item.destaquePreco,
+        },
+      ];
+
+      tbody.innerHTML =
+        rows
+          .map(
+            (row) => `
+          <tr>
+            <td class="comp-attr-cell">${row.label}</td>
+            ${items.map((item) => `<td>${row.get(item)}</td>`).join('')}
+          </tr>
+        `
+          )
+          .join('') +
+        `
+        <tr>
+          <td class="comp-attr-cell">Análise completa</td>
+          ${items
+            .map(
+              (item) => `
+            <td>
+              <a href="/empreendimentos/${item.slug}" class="btn btn-outline btn-sm">Ver ficha completa</a>
+            </td>
+          `
+            )
+            .join('')}
+        </tr>
+      `;
+    }
+
+    function render() {
+      syncButtons();
+      renderTable();
+    }
+
+    pills.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const slug = btn.getAttribute('data-comp-pill');
+        if (slug) toggleSlug(slug, false);
+      });
+    });
+
+    cardButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const slug = btn.getAttribute('data-compare-toggle');
+        if (slug) toggleSlug(slug, true);
+      });
+    });
+
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        selected = [];
+        if (floatBar) floatBar.hidden = true;
+        render();
+      });
+    }
+
+    if (presetBtn) {
+      presetBtn.addEventListener('click', () => {
+        selected = catalogo.slice(0, Math.min(2, catalogo.length)).map((i) => i.slug);
+        render();
+      });
+    }
+
+    if (waBtn) {
+      waBtn.addEventListener('click', () => {
+        const nomes = selected
+          .map((slug) => catalogo.find((c) => c.slug === slug)?.nome)
+          .filter(Boolean)
+          .join(' vs ');
+        const msg = `Olá Anderson! Usei o Comparador Lado a Lado no site Quero Morar (${nomes}) e gostaria de tirar dúvidas sobre qual faz mais sentido para o meu perfil. [ref:home:comparador]`;
+        const url = `https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`;
+        if (typeof window.gtag === 'function') {
+          window.gtag('event', 'whatsapp_click', {
+            empreendimento: nomes || 'comparador',
+            origem: 'comparador_home',
+          });
+        }
+        window.open(url, '_blank', 'noopener,noreferrer');
+      });
+    }
+
+    render();
+  })();
+</script>
+
+<style>
+  .comp-box {
+    margin-top: 40px;
+    background: var(--qm-petroleo-card);
+    border: 1px solid var(--qm-borda);
+    border-radius: var(--qm-radius);
+    padding: 28px;
+    box-shadow: var(--qm-shadow);
+    display: grid;
+    gap: 20px;
+  }
+
+  .comp-header {
+    display: grid;
+    gap: 16px;
+  }
+
+  .comp-header h3 {
+    margin: 10px 0 6px;
+    font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+    font-weight: 800;
+  }
+
+  .comp-header p {
+    margin: 0;
+    color: var(--qm-texto-suave);
+    font-size: 0.94rem;
+    max-width: 68ch;
+  }
+
+  .comp-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .comp-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .comp-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 15px;
+    border-radius: 999px;
+    border: 1px solid var(--qm-borda);
+    background: var(--qm-petroleo-escuro);
+    color: var(--qm-texto-suave);
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .comp-pill-check {
+    display: none;
+    color: #062112;
+    background: var(--qm-verde);
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    font-size: 0.7rem;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+  }
+
+  .comp-pill.is-active {
+    border-color: var(--qm-verde);
+    background: rgba(37, 211, 102, 0.14);
+    color: var(--qm-linhas);
+  }
+
+  .comp-pill.is-active .comp-pill-check {
+    display: inline-flex;
+  }
+
+  :global(.compare-toggle-btn.is-selected) {
+    border-color: var(--qm-verde);
+    background: rgba(37, 211, 102, 0.16);
+    color: var(--qm-verde);
+  }
+
+  .comp-limit-msg {
+    margin: 0;
+    padding: 10px 14px;
+    border-radius: var(--qm-radius-sm);
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    color: #fcd34d;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .comp-empty {
+    padding: 28px 20px;
+    text-align: center;
+    border-radius: var(--qm-radius-sm);
+    border: 1px dashed var(--qm-borda);
+    background: rgba(8, 28, 34, 0.55);
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+  }
+
+  .comp-empty p {
+    margin: 0;
+    color: var(--qm-texto-suave);
+    font-size: 0.94rem;
+  }
+
+  .comp-table-wrap {
+    overflow-x: auto;
+    border-radius: var(--qm-radius-sm);
+    border: 1px solid var(--qm-borda);
+    background: var(--qm-petroleo-escuro);
+  }
+
+  .comp-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 620px;
+    font-size: 0.9rem;
+  }
+
+  :global(.comp-table th),
+  :global(.comp-table td) {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--qm-borda);
+    border-right: 1px solid var(--qm-borda);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  :global(.comp-table th:last-child),
+  :global(.comp-table td:last-child) {
+    border-right: none;
+  }
+
+  :global(.comp-table tbody tr:last-child td) {
+    border-bottom: none;
+  }
+
+  :global(.comp-table thead th) {
+    background: rgba(18, 56, 68, 0.55);
+  }
+
+  :global(.comp-attr-col),
+  :global(.comp-attr-cell) {
+    width: 190px;
+    font-weight: 700;
+    color: var(--qm-texto-suave);
+    background: rgba(8, 28, 34, 0.75);
+  }
+
+  :global(.comp-th-card) {
+    display: grid;
+    gap: 4px;
+  }
+
+  :global(.comp-th-ep) {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--qm-verde);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  :global(.comp-th-title) {
+    font-size: 1.02rem;
+    font-weight: 800;
+    color: var(--qm-linhas);
+  }
+
+  :global(.comp-th-title:hover) {
+    color: var(--qm-verde);
+  }
+
+  .comp-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .comp-note {
+    font-size: 0.75rem;
+    color: var(--qm-texto-suave);
+  }
+
+  .comp-float-bar {
+    position: fixed;
+    left: 20px;
+    bottom: 20px;
+    z-index: 55;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 999px;
+    background: rgba(8, 28, 34, 0.95);
+    border: 1px solid var(--qm-verde);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+
+  .comp-float-bar[hidden] {
+    display: none;
+  }
+
+  .comp-float-bar.is-glowing {
+    animation: compFloatGlow 1.15s ease-out;
+  }
+
+  @keyframes compFloatGlow {
+    0% {
+      transform: scale(1);
+      box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.85), 0 0 28px rgba(37, 211, 102, 0.9);
+      background: rgba(37, 211, 102, 0.28);
+    }
+    35% {
+      transform: scale(1.06);
+      box-shadow: 0 0 0 12px rgba(37, 211, 102, 0.25), 0 0 34px rgba(37, 211, 102, 0.95);
+      background: rgba(37, 211, 102, 0.22);
+    }
+    100% {
+      transform: scale(1);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+      background: rgba(8, 28, 34, 0.95);
+    }
+  }
+
+  @media (max-width: 900px) {
+    .comp-box {
+      padding: 20px;
+    }
+
+    .comp-float-bar {
+      left: 12px;
+      bottom: 76px;
+      font-size: 0.78rem;
+      padding: 8px 12px;
+    }
+  }
+</style>

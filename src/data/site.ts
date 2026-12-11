@@ -11,6 +11,7 @@ export const SITE_CONFIG = {
   youtubeChannelId: 'UCwtTCWRVHaUoFW-3dN2HOZQ',
   instagramUrl: '',
   ga4MeasurementId: '', // Preencher com o ID G-XXXXXXXXXX da conta contato.queromorar@gmail.com
+  alertaTabelaWebhookUrl: 'https://script.google.com/macros/s/AKfycbzz2-cymeQ-XEO_UeIvP7n4myptGeC-3DJDrgvIK1QLJq8A3sAnpRipCDi2ohXNfj0k/exec', // URL do Web App (Google Apps Script) da conta contato.queromorar@gmail.com
   corretor: {
     nome: 'Anderson Andrade',
     profissao: 'Jornalista e Corretor de Imóveis',
