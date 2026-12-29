@@ -3,11 +3,14 @@
 Pasta de trabalho exclusiva do site oficial do **Quero Morar**: `F:\Antigravity - Quero Morar\03_Redes\GitHub\WebSite\`
 
 ## 1. Isolamento Obrigatório de Conta (Regra Crítica)
-- **Conta Google única para tudo do site:** `contato.queromorar@gmail.com`
-  - Domínio (Registro.br / Cloudflare)
-  - Hospedagem (Cloudflare Pages / GitHub)
+- **Conta Google e GitHub única para tudo do site:** `contato.queromorar@gmail.com` (usuário GitHub: `queromorar`, repositório `queromorar/queromorar.github.io`)
+  - Hospedagem e CI/CD (GitHub Pages / GitHub Actions)
+  - Domínio futuro (Registro.br / Cloudflare)
   - Analytics (Google Analytics 4 + Google Search Console)
-  - Formulários / Leads (e-mail de destino ou Worker)
+  - Formulários / Alerta de Tabela (Google Apps Script / Planilha)
+- **Configuração Git local obrigatória em `03_Redes\GitHub\WebSite\`:**
+  - `user.name = queromorar` e `user.email = contato.queromorar@gmail.com` (via `~/.gitconfig-queromorar`).
+  - `credential.https://github.com.helper` definido localmente como `manager` (limpando antes com `""`) para impedir que o `gh` global intercepte pushes com outra conta.
 - **PROIBIDO:** nunca vincular, autenticar, testar ou misturar qualquer recurso com `teodoro.gomes@gmail.com`.
 
 ## 2. Identidade Visual Oficial (Somente Leitura do Kit Gráfico)
@@ -36,8 +39,8 @@ Todo link de WhatsApp gerado no site deve usar o helper `src/utils/whatsapp.ts` 
 - Parâmetro `text=` específico por empreendimento e origem do clique (`hero`, `ficha`, `flutuante`, `simulacao`, `rodape`).
 - Atributos `data-track="whatsapp"`, `data-empreendimento="<slug>"`, `data-origem="<posicao>"` para disparo automático de evento no GA4 (quando o Measurement ID estiver configurado).
 
-## 5. Como Adicionar um Novo Empreendimento (Ep03+)
-1. Copiar imagens selecionadas (fachada, lazer, plantas) de `EpXX <Nome>\02 Roteiro e Book\...\perspectivas_4x\` para `WebSite\public\empreendimentos\<slug>\`.
-2. Criar o arquivo de dados em `WebSite\src\data\empreendimentos\<slug>.ts` seguindo a tipagem `Empreendimento` de `src/data/types.ts`.
-3. Exportar o novo empreendimento no array de `src/data/empreendimentos/index.ts`.
-4. Rodar `npm run build` em `WebSite\` e validar o HTML gerado.
+## 5. Como Adicionar um Novo Empreendimento (Ep04+)
+1. Converter imagens selecionadas (fachada, lazer, interiores, plantas e miniatura) de `01_Episodios\EpXX <Nome>\02 Roteiro e Book\...\perspectivas_4x\` para `.webp` otimizado em `WebSite\public\images\empreendimentos\<slug>\`.
+2. Criar o arquivo de dados em `WebSite\src\data\empreendimentos\<slug>.ts` seguindo `Empreendimento` (`src/data/types.ts`), incluindo `youtubeVideoId`, `capitulos` (do `pack_seo.json`), `simulacao` (para a Calculadora Reversa) e `comparativo` (para o Comparador Lado a Lado).
+3. Exportar o novo empreendimento no topo do array `EMPREENDIMENTOS` em `src/data/empreendimentos/index.ts` (o catálogo da Home, o Comparador, a Calculadora e o rodapé são atualizados automaticamente).
+4. Rodar `npm run build` em `WebSite\` (com `ASTRO_TELEMETRY_DISABLED=1`), conferir o commit como `queromorar <contato.queromorar@gmail.com>`, fazer `git push origin main` e validar o deploy no GitHub Pages (`https://queromorar.github.io/`).

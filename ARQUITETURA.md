@@ -1,37 +1,43 @@
 # Arquitetura & Estratégia de Conversão — Site Quero Morar
 
-## 1. Visão Geral da Arquitetura
-- **Gerador Estático:** Astro 5 (SSG — Static Site Generation) com TypeScript.
-- **Motivo da escolha:**
-  - Entrega HTML/CSS puro com zero JavaScript bloqueante (LCP < 1s no mobile 4G, essencial para quem vem de anúncios/YouTube no celular).
-  - SEO nativo por empreendimento (meta tags, Open Graph, JSON-LD `RealEstateListing` / `VideoObject` e `sitemap.xml`).
-  - Escalabilidade semanal: cada novo episódio do canal vira um arquivo de dados em `src/data/empreendimentos/`, gerando automaticamente a página dedicada, card na home e links de WhatsApp rastreáveis.
-  - Custo zero de servidor e compatibilidade total com **Cloudflare Pages** na conta `contato.queromorar@gmail.com`.
+**Última atualização:** 29/12/2026
+**URL em produção:** `https://queromorar.github.io/`
+**Repositório:** `https://github.com/queromorar/queromorar.github.io` (conta `queromorar` / `contato.queromorar@gmail.com`)
 
-## 2. Mapa de Rotas do MVP
+## 1. Visão Geral da Arquitetura
+- **Gerador Estático:** Astro 5 (SSG — Static Site Generation) com TypeScript (`astro.config.mjs` com `output: 'static'` e `site: 'https://queromorar.github.io'`).
+- **Motivo da escolha:**
+  - Entrega HTML/CSS estático ultraleve (LCP rápido no mobile 4G para audiência vinda do YouTube e WhatsApp).
+  - SEO e compartilhamento nativos por empreendimento (meta tags, `canonical` e `og:image` apontando para as imagens `.webp` em produção).
+  - Escalabilidade semanal: cada novo episódio vira um arquivo em `src/data/empreendimentos/`, alimentando automaticamente a vitrine da Home, o Comparador Lado a Lado, a Calculadora Reversa, o rodapé dinâmico e a rota `/empreendimentos/<slug>/`.
+  - Deploy automatizado via GitHub Actions (`.github/workflows/deploy.yml`) no **GitHub Pages**, com custo zero.
+
+## 2. Mapa de Rotas e Recursos Ativos
 - `/` — **Página Inicial (Conversão & Autoridade)**
-  - Hero direto com proposta de valor ("Análises sinceras de imóveis no DF — sem maquiagem"), credenciais do Anderson Andrade (CRECI-DF 33943) e CTA imediato para WhatsApp + catálogo.
-  - Vitrine dos Empreendimentos Analisados (Nexus Urban Residence e Residencial Esplendore) com badges de status, preço/condição, metragem e acesso rápido à análise.
-  - Metodologia Quero Morar (3 pilares: Análise Técnica Real, Prós e Pontos de Atenção, Simulação Sem Compromisso).
-  - Bloco Canal do YouTube (`@queromorar`) + Formulário rápido de pré-qualificação que encaminha o resumo direto para o WhatsApp do Anderson.
+  - **Hero** com proposta editorial, credenciais de Anderson Andrade (`CRECI-DF 33943`), direção/edição (`Teodoro Garcia`) e CTA direto para WhatsApp + YouTube (`@queromorar`).
+  - **Catálogo de Empreendimentos** (ordenado do episódio mais recente para o mais antigo), com cards contendo botão **+ Comparar**, acesso à análise completa e WhatsApp rastreável.
+  - **Comparador Lado a Lado** (`src/components/ComparadorEmpreendimentos.astro`): compara 2 ou 3 empreendimentos em metragem, valor do m², distância do metrô, prazo de entrega, condomínio estimado, vagas e condições.
+  - **Metodologia Quero Morar** (3 pilares: localização real, planta/acabamento e planejamento financeiro).
+  - **Calculadora Reversa de Poder de Compra** (`src/components/CalculadoraPoderCompra.astro`): estima teto de financiamento (MCMV Faixas 1–3, MCMV Faixa 4, SBPE/SFH e Cheque Morar Bem DF) a partir de renda familiar, FGTS e entrada, cruzando em tempo real com o catálogo.
 - `/empreendimentos/[slug]` — **Página Dedicada por Empreendimento**
-  - `/empreendimentos/nexus-urban-residence` (Ep. 01)
-  - `/empreendimentos/residencial-esplendore` (Ep. 02)
+  - `/empreendimentos/vibratto/` (Ep. 03 — Águas Claras · DF · YouTube `cDm4EHO2KIk`)
+  - `/empreendimentos/residencial-esplendore/` (Ep. 02 — Taguatinga Norte · DF · YouTube `sx33nCtWV6I`)
+  - `/empreendimentos/nexus-urban-residence/` (Ep. 01 — Taguatinga Sul · DF · YouTube `Fc4-2-jAXmk`)
   - Estrutura de alta conversão:
-    1. **Hero do Empreendimento** (título, região, destaque de preço/condição, CTA WhatsApp rastreável + âncora para vídeo).
-    2. **Player Integrado do YouTube** (com capítulos do episódio; enquanto o vídeo estiver em revisão/não listado, exibe a miniatura oficial com aviso de estreia e link para `@queromorar`).
-    3. **Ficha Técnica Estruturada** (localização, torres, unidades, metragens, vagas, previsão de entrega, construtora/comercialização).
-    4. **Galeria & Plantas** (perspectivas do book + plantas humanizadas com aviso ilustrativo).
-    5. **Balanço Sincero: Pontos Positivos vs. Pontos de Atenção** (o grande diferencial editorial do Quero Morar, que gera confiança antes do clique no WhatsApp).
-    6. **Condições de Compra & Financiamento** + **Mini-Simulador / Pré-atendimento** que monta a mensagem personalizada no WhatsApp.
-    7. **CTA Sticky Mobile / Barra Flutuante** rastreada por empreendimento.
+    1. **Hero do Empreendimento** (destaque de preço/condição, resumo sincero, CTA WhatsApp rastreável e atalho para vídeo).
+    2. **Player Integrado do YouTube com Capítulos Clicáveis** (`youtube-nocookie.com/embed/...`): no 1º clique antes do play, inicia direto no segundo exato (`autoplay=1&start=...`); durante a reprodução, salta via `postMessage` (`seekTo`) sem recarregar o player. Lista com rolagem interna alinhada ao vídeo.
+    3. **Ficha Técnica Estruturada**, **Lazer** e **Acabamentos/Diferenciais**.
+    4. **Balanço Sincero:** Pontos Positivos vs. Pontos de Atenção.
+    5. **Galeria de Plantas e Perspectivas** (`.webp` otimizadas; plantas exibidas com `object-fit: contain` para não cortar cotas nem legendas).
+    6. **Condições Comerciais + Termômetro de Lançamento (Alerta de Tabela)** integrado ao Google Apps Script (`docs/alerta-tabela-apps-script.gs`, conta `contato.queromorar@gmail.com`) + **Simulador Direto para WhatsApp**.
+    7. **Botão Flutuante de WhatsApp** contextualizado e rastreado por empreendimento.
 
 ## 3. Infraestrutura Isolada (`contato.queromorar@gmail.com`)
-| Camada | Serviço Recomendado | Conta | Custo |
+| Camada | Serviço Atual / Planejado | Conta | Status |
 | :--- | :--- | :--- | :--- |
-| Domínio | Registro.br (`queromorar.com.br` ou `queromorardf.com.br`) | `contato.queromorar@gmail.com` | ~R$ 40/ano |
-| DNS + CDN + SSL | Cloudflare | `contato.queromorar@gmail.com` | Grátis |
-| Repositório | GitHub (privado) | `contato.queromorar@gmail.com` | Grátis |
-| Hospedagem | Cloudflare Pages | `contato.queromorar@gmail.com` | Grátis |
-| Analytics | Google Analytics 4 + Search Console | `contato.queromorar@gmail.com` | Grátis |
-| Rastreamento WhatsApp | Eventos GA4 (`whatsapp_click`) + UTM + texto pré-preenchido | `contato.queromorar@gmail.com` | Grátis |
+| Repositório | GitHub (`queromorar/queromorar.github.io`) | `queromorar` (`contato.queromorar@gmail.com`) | **Ativo** |
+| Hospedagem & CI/CD | GitHub Pages + GitHub Actions (`.github/workflows/deploy.yml`) | `queromorar` (`contato.queromorar@gmail.com`) | **Ativo** (`https://queromorar.github.io/`) |
+| Alerta de Tabela (Leads) | Google Apps Script + Google Sheets (`docs/alerta-tabela-apps-script.gs`) | `contato.queromorar@gmail.com` | **Ativo** |
+| Rastreamento WhatsApp | Tags `[ref:<slug>:<origem>]` + eventos GA4 (`whatsapp_click`) | `contato.queromorar@gmail.com` | **Ativo** (tags) / GA4 pendente |
+| Analytics | Google Analytics 4 + Search Console | `contato.queromorar@gmail.com` | Pendente (`ga4MeasurementId` em `site.ts`) |
+| Domínio Próprio | Registro.br (`queromorar.com.br`) + DNS | `contato.queromorar@gmail.com` | Opcional / adiado por decisão do Teodoro |
