@@ -307,7 +307,7 @@ function timecodeToSeconds(tempo: string): number {
       <div class="grid-2" style="margin-bottom: 36px;">
         {
           plantas.map((img) => (
-            <figure class="gallery-figure">
+            <figure class="gallery-figure is-planta">
               <img src={img.src} alt={img.alt} loading="lazy" />
               <figcaption>{img.legenda}</figcaption>
             </figure>
@@ -442,6 +442,7 @@ function timecodeToSeconds(tempo: string): number {
       waNumber: SITE_CONFIG.whatsappE164,
       empNome: item.nome,
       empSlug: item.slug,
+      ytVideoId: item.youtubeVideoId || '',
       alertaWebhookUrl: SITE_CONFIG.alertaTabelaWebhookUrl,
     }}
   >
@@ -468,17 +469,42 @@ function timecodeToSeconds(tempo: string): number {
       });
     }
 
-    // Capítulos clicáveis do vídeo (seekTo via YouTube postMessage API)
+    // Capítulos clicáveis do vídeo (funciona tanto antes do 1º play quanto durante a reprodução)
     const ytIframe = document.getElementById('yt-player-iframe');
     const chapterButtons = document.querySelectorAll('[data-chapter-seconds]');
-    if (ytIframe && chapterButtons.length > 0) {
+    if (ytIframe && chapterButtons.length > 0 && ytVideoId) {
+      let ytStarted = false;
+
+      const registerListening = () => {
+        if (ytIframe.contentWindow) {
+          ytIframe.contentWindow.postMessage(
+            JSON.stringify({ event: 'listening', id: 'yt-player-iframe' }),
+            '*'
+          );
+        }
+      };
+
+      ytIframe.addEventListener('load', registerListening);
+      registerListening();
+
+      window.addEventListener('message', (ev) => {
+        if (!String(ev.origin || '').includes('youtube')) return;
+        try {
+          const payload = typeof ev.data === 'string' ? JSON.parse(ev.data) : ev.data;
+          const st = payload?.info?.playerState;
+          if (st === 1 || st === 2 || st === 3) {
+            ytStarted = true;
+          }
+        } catch {}
+      });
+
       chapterButtons.forEach((btn) => {
         btn.addEventListener('click', () => {
           const seconds = Number(btn.getAttribute('data-chapter-seconds') || 0);
           chapterButtons.forEach((b) => b.classList.remove('is-active'));
           btn.classList.add('is-active');
 
-          if (ytIframe.contentWindow) {
+          if (ytStarted && ytIframe.contentWindow) {
             ytIframe.contentWindow.postMessage(
               JSON.stringify({ event: 'command', func: 'seekTo', args: [seconds, true] }),
               '*'
@@ -487,6 +513,12 @@ function timecodeToSeconds(tempo: string): number {
               JSON.stringify({ event: 'command', func: 'playVideo', args: [] }),
               '*'
             );
+          } else {
+            ytIframe.setAttribute(
+              'src',
+              `https://www.youtube-nocookie.com/embed/${ytVideoId}?enablejsapi=1&rel=0&autoplay=1&start=${seconds}`
+            );
+            ytStarted = true;
           }
 
           const rect = ytIframe.getBoundingClientRect();
@@ -727,10 +759,14 @@ function timecodeToSeconds(tempo: string): number {
   .chapter-list {
     list-style: none;
     margin: 0;
-    padding: 0;
+    padding: 0 4px 0 0;
     display: grid;
     gap: 6px;
     font-size: 0.88rem;
+    max-height: 430px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(37, 211, 102, 0.4) transparent;
   }
 
   .chapter-list li {
@@ -913,6 +949,12 @@ function timecodeToSeconds(tempo: string): number {
     width: 100%;
     aspect-ratio: 16 / 10;
     object-fit: cover;
+  }
+
+  .gallery-figure.is-planta img {
+    object-fit: contain;
+    background: #ffffff;
+    padding: 8px;
   }
 
   .gallery-figure figcaption {

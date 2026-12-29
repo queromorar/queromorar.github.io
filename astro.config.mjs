@@ -2,6 +2,6 @@ import { defineConfig } from 'astro/config';
 
 export default defineConfig({
   output: 'static',
-  site: 'https://queromorar.com.br',
+  site: 'https://queromorar.github.io',
   compressHTML: true,
 });

@@ -1,0 +1,208 @@
+import type { Empreendimento } from '../types';
+
+export const vibratto: Empreendimento = {
+  slug: 'vibratto',
+  episodio: 'Episódio 03',
+  nome: 'Vibratto',
+  regiao: 'Águas Claras · DF',
+  endereco:
+    'Avenida Parque Águas Claras, Lote 3685 — Águas Claras / DF (em frente à área do futuro Parque Central)',
+  statusObra: 'Em construção (+10% executada)',
+  previsaoEntrega: '30 de setembro de 2029',
+  destaquePreco:
+    'A partir de R$ 726.500 (dez/2026) · Banco (30% na obra) ou até 100x direto com a Soltec*',
+  resumoCurto:
+    'Torre única da Soltec Engenharia com 125 unidades em frente à área do futuro Parque Central e a ~7 min a pé da Estação Concessionárias: fachada ventilada com brises móveis, 2 quartos com suíte (58 a 70 m²), Flow Vista (125 a 144 m²) e coberturas lineares (126 a 132 m²).',
+  resumoAnalise:
+    'O Vibratto combina a tradição de 42 anos da Soltec Engenharia a um projeto de torre única (125 unidades) em localização escassa de Águas Claras, a ~450 m do metrô e com frente aberta para a área do futuro Parque Central. Destaca-se pelos brises metálicos móveis, tratamento acústico NBR 15.575, 100% das vagas com preparo para carro elétrico e opção de parcelamento direto em até 100 meses. Exige atenção ao trânsito da cidade nos horários de pico, ao prazo de entrega (set/2029) e às despesas extras previstas em contrato.',
+  tipologias:
+    '2 Quartos c/ suíte e opção de quarto flexível, Flow Vista c/ terraço e Coberturas Lineares',
+  metragens: '58 a 70 m² (Vibe) | 125 a 144 m² (Flow Vista / Penthouse)',
+  vagas: '1 ou 2 vagas + 100% c/ preparo elétrico + 35 vagas avulsas à venda',
+  construtoraIncorporadora: 'Construção e Incorporação: Soltec Engenharia (ISO 9001 e PBQP-H Nível A)',
+  youtubeVideoId: 'cDm4EHO2KIk',
+  thumbYoutube: '/images/empreendimentos/vibratto/thumb.webp',
+  imagemCapa: '/images/empreendimentos/vibratto/fachada.webp',
+  capitulos: [
+    { tempo: '00:00', titulo: 'Como analisar um apartamento que ainda não existe' },
+    { tempo: '01:39', titulo: 'Apresentação do canal Quero Morar' },
+    { tempo: '02:30', titulo: 'Quem constrói: Soltec Engenharia' },
+    { tempo: '03:11', titulo: 'Vídeo oficial do Vibratto' },
+    { tempo: '04:50', titulo: 'O projeto: torre única com 125 unidades' },
+    { tempo: '05:41', titulo: 'Localização: metrô, Parque Central e trânsito' },
+    { tempo: '07:29', titulo: 'Fachada ventilada e brises móveis' },
+    { tempo: '08:41', titulo: 'Lazer, garagem e tecnologia' },
+    { tempo: '10:54', titulo: 'Plantas de 2 quartos e quarto flexível' },
+    { tempo: '12:09', titulo: 'Flow Vista e coberturas lineares' },
+    { tempo: '13:01', titulo: 'Acabamentos entregues' },
+    { tempo: '13:33', titulo: 'Tratamento acústico' },
+    { tempo: '14:30', titulo: 'Obra, prazo de entrega e investimento' },
+    { tempo: '15:45', titulo: 'Quanto custa: preços de dezembro de 2026' },
+    { tempo: '16:44', titulo: 'Como pagar: banco ou direto com a construtora' },
+    { tempo: '18:25', titulo: 'Letras miúdas: taxa de decoração, ITBI e correção' },
+    { tempo: '19:08', titulo: 'Balanço: pontos positivos e de atenção' },
+    { tempo: '19:54', titulo: 'Como visitar o decorado' },
+  ],
+  fichaTecnica: [
+    { label: 'Localização', valor: 'Avenida Parque Águas Claras, Lote 3685 — Águas Claras / DF' },
+    {
+      label: 'Referências',
+      valor: 'Em frente à área do futuro Parque Central (Rua do Lazer) e a ~450 m (~7 min a pé) da Estação Concessionárias',
+    },
+    { label: 'Construção e Inc.', valor: 'Soltec Engenharia (42 anos · ISO 9001 · PBQP-H Nível A)' },
+    {
+      label: 'Projeto',
+      valor: 'Torre única em terreno de ~1.800 m², 20 pavimentos (2 subsolos, térreo, lazer e aptos do 2º ao 15º), 125 unidades e 3 elevadores',
+    },
+    {
+      label: 'Vibe Dual Living',
+      valor: '2 quartos com suíte (58 a 70 m²), unidades selecionadas com quarto flexível em drywall, 1 ou 2 vagas (Canto Parque com 2 vagas)',
+    },
+    {
+      label: 'Flow Vista',
+      valor: '125 a 144 m² (13º e 14º andares), terraço descoberto com churrasqueira, infra para spa, Sky Home e 2 vagas',
+    },
+    {
+      label: 'Pulse Penthouse',
+      valor: 'Coberturas lineares de 126 a 132 m² (15º andar, 4 unidades no total), terraço gourmet, infra para spa e 2 vagas',
+    },
+    {
+      label: 'Garagem e Bikes',
+      valor: 'Piso epóxi, 100% das vagas com preparo elétrico (+ 3 rotativas com carregador), 35 vagas avulsas à venda e bicicletário Full Service (180 vagas)',
+    },
+    { label: 'Previsão de entrega', valor: '30 de setembro de 2029 (obra iniciada, +10%)' },
+  ],
+  lazer: [
+    'Térreo: guarita blindada, controle biométrico, e-portaria, CFTV remoto e espaço delivery preparado para lockers',
+    '1º andar: piscina climatizada com deck molhado e sauna com espaço de descanso',
+    'Salão de festas com pé-direito duplo, terraço integrado e cozinha completa',
+    'Churrasqueira gourmet equipada (churrasqueira a gás, cooktop, chopeira, adega e cervejeira)',
+    'Playground com piso emborrachado e brinquedoteca com Wi-Fi e monitoramento',
+    '2º andar: academia com espaço personal, forro/manta acústica e vista para o Parque Central',
+    'Bicicletário Full Service com 180 vagas coletivas e bancada de manutenção',
+  ],
+  acabamentos: [
+    'Fachada ventilada em porcelanato e alumínio com brises metálicos móveis (conforto térmico e visual dinâmico) e paisagismo com ipês',
+    'Porcelanato 90×90 cm (exceto banheiros), forro de gesso tabicado com cortineiro e paredes internas em drywall',
+    'Fechadura biométrica, tomadas USB na sala e nos quartos, iluminação em LED e chuveiros instalados',
+    'Tratamento acústico NBR 15.575: lajes maciças de 15 a 20 cm, blocos preenchidos com Vermifloc e vidros laminados de 8 mm na fachada',
+    'Elevadores com sistema de resgate automático por baterias em caso de queda de energia',
+  ],
+  condicoesCompra: [
+    'Preços de referência (Tabela de 07/12/2026): Vibe Dual Living a partir de R$ 726.500 (médias ~R$ 798 mil Meio, ~R$ 821 mil Canto e ~R$ 940 mil Canto Parque com 2 vagas); Flow Vista média ~R$ 2,07 milhões; Pulse Penthouse média ~R$ 1,94 milhão.',
+    'Opção 1 — Financiamento bancário: captação mínima de 30% durante a obra até set/2029 (sinal mínimo de 8% + 36 mensais + 5 semestrais ou 3 anuais, com possibilidade sujeita à aprovação de parcela única 6 meses antes da entrega) e saldo financiado com banco após o Habite-se.',
+    'Opção 2 — Direto com a Soltec em até 100 meses (sem banco): composição com sinal (8%), até 100 mensais, semestrais e anuais (proposta padrão: 8% sinal, 32% mensais, 35% semestrais e 25% no Habite-se), negociável na mesa.',
+    'Letras miúdas: taxa de decoração de R$ 6.500 (em 10 parcelas a partir de nov/2028, fora do preço do imóvel), ITBI/escritura/registro pelo comprador e correção pelo INCC na obra (e IGPM + 1% a.m. após o Habite-se no plano direto).',
+  ],
+  pontosPositivos: [
+    'Histórico sólido da Soltec Engenharia (42 anos, +35 empreendimentos, ISO 9001 e PBQP-H Nível A) com diversas obras entregues em Águas Claras.',
+    'Torre única com apenas 125 unidades em frente à área pública do futuro Parque Central (frente aberta permanente) e a ~7 minutos a pé da Estação Concessionárias.',
+    'Diferenciais construtivos reais: fachada ventilada com brises metálicos móveis, tratamento acústico NBR 15.575 e 100% das vagas preparadas para carro elétrico.',
+    'Plantas versáteis de 2 quartos com suíte (incluindo opção de quarto flexível), opções Flow Vista com terraço descoberto e coberturas lineares.',
+    'Flexibilidade comercial: financiamento bancário tradicional ou parcelamento direto com a construtora em até 100 meses.',
+  ],
+  pontosAtencao: [
+    'Trânsito intenso nos horários de pico nas entradas e saídas de Águas Claras (mitigado pela proximidade de ~450 m do metrô).',
+    'Prazo de entrega em 30 de setembro de 2029 — exige planejamento financeiro para o fluxo de obra corrigido pelo INCC.',
+    'Implantação definitiva da infraestrutura do Parque Central depende de execução de obra pública pelo governo.',
+    'Custos adicionais fora da tabela: taxa de decoração de R$ 6.500 (a partir de nov/2028), além de ITBI, escritura e registro antes das chaves.',
+  ],
+  galeria: [
+    {
+      src: '/images/empreendimentos/vibratto/fachada.webp',
+      alt: 'Fachada completa do Vibratto em Águas Claras',
+      legenda: 'Torre única — fachada ventilada com brises móveis',
+      categoria: 'perspectiva',
+    },
+    {
+      src: '/images/empreendimentos/vibratto/brises.webp',
+      alt: 'Detalhe dos brises metálicos móveis na fachada do Vibratto',
+      legenda: 'Brises metálicos móveis ao entardecer',
+      categoria: 'perspectiva',
+    },
+    {
+      src: '/images/empreendimentos/vibratto/piscina.webp',
+      alt: 'Piscina climatizada com deck molhado do Vibratto',
+      legenda: 'Piscina climatizada com deck molhado (1º andar)',
+      categoria: 'perspectiva',
+    },
+    {
+      src: '/images/empreendimentos/vibratto/academia.webp',
+      alt: 'Academia do Vibratto com vista para o Parque Central',
+      legenda: 'Academia no 2º andar com vista para o Parque Central',
+      categoria: 'perspectiva',
+    },
+    {
+      src: '/images/empreendimentos/vibratto/salao-festas.webp',
+      alt: 'Salão de festas com pé-direito duplo do Vibratto',
+      legenda: 'Salão de festas com pé-direito duplo',
+      categoria: 'perspectiva',
+    },
+    {
+      src: '/images/empreendimentos/vibratto/interior-vibe.webp',
+      alt: 'Sala integrada à cozinha e varanda na linha Vibe Dual Living',
+      legenda: 'Interior Vibe Dual Living — sala, cozinha e varanda',
+      categoria: 'perspectiva',
+    },
+    {
+      src: '/images/empreendimentos/vibratto/terraco-spa.webp',
+      alt: 'Terraço gourmet descoberto com spa no Vibratto',
+      legenda: 'Terraço gourmet descoberto com infra para spa',
+      categoria: 'perspectiva',
+    },
+    {
+      src: '/images/empreendimentos/vibratto/garagem.webp',
+      alt: 'Garagem em pintura epóxi com preparo para carro elétrico no Vibratto',
+      legenda: 'Garagem em epóxi · 100% das vagas c/ preparo elétrico',
+      categoria: 'perspectiva',
+    },
+    {
+      src: '/images/empreendimentos/vibratto/bicicletario.webp',
+      alt: 'Bicicletário Full Service do Vibratto com bancada de manutenção',
+      legenda: 'Bicicletário Full Service (180 vagas e oficina)',
+      categoria: 'perspectiva',
+    },
+    {
+      src: '/images/empreendimentos/vibratto/planta-vibe-58m2.webp',
+      alt: 'Planta humanizada Vibe Dual Living de 58 m² do Vibratto',
+      legenda: 'Planta Vibe Dual Living — 2 quartos c/ suíte (58 m²)',
+      categoria: 'planta',
+    },
+    {
+      src: '/images/empreendimentos/vibratto/planta-vibe-62m2.webp',
+      alt: 'Planta humanizada Vibe Dual Living de 62 a 66 m² com quarto flexível',
+      legenda: 'Planta Vibe Dual Living — 62 a 66 m² (quarto flexível)',
+      categoria: 'planta',
+    },
+    {
+      src: '/images/empreendimentos/vibratto/planta-flow-vista-125m2.webp',
+      alt: 'Planta humanizada Flow Vista de 125 m² com terraço descoberto',
+      legenda: 'Planta Flow Vista — 125 m² com terraço e spa',
+      categoria: 'planta',
+    },
+    {
+      src: '/images/empreendimentos/vibratto/planta-penthouse-132m2.webp',
+      alt: 'Planta humanizada Pulse Penthouse de 132 m² do Vibratto',
+      legenda: 'Planta Pulse Penthouse — cobertura linear (132 m²)',
+      categoria: 'planta',
+    },
+  ],
+  ctaTexto: 'Agendar visita ao decorado / simular Vibratto',
+  avisoCondicoes:
+    '*Valores e condições referentes à Tabela nº 3 de 07/12/2026, sujeitos a alteração mensal pela construtora sem aviso prévio e à análise de crédito. Propostas podem ser negociadas na mesa.',
+  simulacao: {
+    precoAPartir: 726500,
+    aceitaMcmvFaixa4: false,
+    aceitaChequeMorarBem: false,
+    percentualFinanciamentoMax: 70,
+    observacaoCurta:
+      'A partir de R$ 726,5 mil (dez/2026) · 30% na obra + banco no Habite-se ou em até 100x direto com a Soltec.',
+  },
+  comparativo: {
+    metragem: '58 a 70 m² (Vibe 2Q) · 125 a 144 m² (Flow Vista / Penthouse)',
+    valorM2: '~R$ 12.000 a R$ 13.500/m² nas unidades tipo (dez/2026)',
+    distanciaMetro: '~450 m (~7 min a pé) da Estação Concessionárias',
+    prazoEntrega: '30/09/2029 (obra iniciada, +10%)',
+    taxaCondominioEstimada: 'A definir na entrega (torre única · 125 unid.)',
+  },
+};

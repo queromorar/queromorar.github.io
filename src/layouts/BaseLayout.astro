@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import { SITE_CONFIG } from '../data/site';
+import { EMPREENDIMENTOS } from '../data/empreendimentos';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 import WhatsAppIcon from '../components/WhatsAppIcon.astro';
 
@@ -148,12 +149,15 @@ const waFooterUrl = buildWhatsAppUrl({
               Empreendimentos
             </h3>
             <ul style="list-style: none; padding: 0; margin: 0; display: grid; gap: 8px;">
-              <li>
-                <a href="/empreendimentos/nexus-urban-residence">Nexus Urban Residence (Taguatinga Sul)</a>
-              </li>
-              <li>
-                <a href="/empreendimentos/residencial-esplendore">Residencial Esplendore (Taguatinga Norte)</a>
-              </li>
+              {
+                EMPREENDIMENTOS.map((emp) => (
+                  <li>
+                    <a href={`/empreendimentos/${emp.slug}`}>
+                      {emp.nome} ({emp.regiao.replace(' · DF', '')})
+                    </a>
+                  </li>
+                ))
+              }
               <li>
                 <a href="/#simulacao">Simular financiamento</a>
               </li>
